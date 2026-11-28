@@ -1,6 +1,6 @@
 # 18 – Local Development Setup
 
-Everything runs locally. **No cloud account or deployment is created in Phase 1.** The commands below describe the intended setup once the code exists; the repository currently holds documentation only. First-time step-by-step instructions are in [21](21-installation-guide.md).
+Everything runs locally. **No cloud account or deployment is created in Phase 1.** The code exists now; the quickest way to run it is [32 §5](../hackathon/32-implementation-status.md#5-how-to-run-locally). The commands below describe the full intended setup. First-time step-by-step instructions are in [21](21-installation-guide.md).
 
 ## 1. Requirements
 

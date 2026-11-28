@@ -9,7 +9,7 @@
 | Problem statement | **PS-02 – Access to Justice: Legal Information Chatbot** |
 | Goal | Hackathon MVP that can grow into a SaaS product |
 | Constraint | Runs entirely on a local machine in Phase 1, zero-cost first, 2,250 SerpApi credits |
-| Status | Documentation only. No application code and no cloud resources exist. |
+| Status | Working prototype (2026-11-28): citation-validated chatbot in English, Hindi and Telugu (beta), with voice input. See [32 – Implementation Status](../hackathon/32-implementation-status.md). |
 
 ## 1. What we are building
 
