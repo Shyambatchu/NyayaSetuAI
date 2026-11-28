@@ -18,9 +18,13 @@ import sqlite3
 import sys
 from pathlib import Path
 
-import sqlite_vec
-
 REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from database.sqlite_ext import strip_vec0_tables, try_load_vec  # noqa: E402
+
+
 SCHEMA_FILE = Path(__file__).resolve().with_name("schema.sql")
 DEFAULT_DB_PATH = REPO_ROOT / "storage" / "vidhiverse.db"
 
@@ -31,9 +35,8 @@ def apply_schema(db_path: Path) -> None:
 
     conn = sqlite3.connect(db_path)
     try:
-        conn.enable_load_extension(True)
-        sqlite_vec.load(conn)
-        conn.enable_load_extension(False)
+        if not try_load_vec(conn):
+            schema_sql = strip_vec0_tables(schema_sql)
         conn.execute("PRAGMA foreign_keys = ON;")
         conn.executescript(schema_sql)
         conn.commit()

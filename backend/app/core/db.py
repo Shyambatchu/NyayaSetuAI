@@ -10,7 +10,6 @@ import sys
 from collections.abc import AsyncGenerator
 from pathlib import Path
 
-import sqlite_vec
 from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
@@ -30,9 +29,16 @@ SessionLocal = async_sessionmaker(engine, expire_on_commit=False)
 @event.listens_for(engine.sync_engine, "connect")
 def _on_connect(dbapi_connection, _connection_record):
     async def _load_vec(raw_conn):
-        await raw_conn.enable_load_extension(True)
-        await raw_conn.load_extension(sqlite_vec.loadable_path())
-        await raw_conn.enable_load_extension(False)
+        # Optional: vector search is not used yet, and some hosts' Python builds
+        # cannot load SQLite extensions at all.
+        try:
+            import sqlite_vec
+
+            await raw_conn.enable_load_extension(True)
+            await raw_conn.load_extension(sqlite_vec.loadable_path())
+            await raw_conn.enable_load_extension(False)
+        except Exception:  # noqa: BLE001
+            pass
 
     dbapi_connection.run_async(_load_vec)
     cursor = dbapi_connection.cursor()

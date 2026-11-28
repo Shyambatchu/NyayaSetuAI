@@ -13,9 +13,12 @@ import sqlite3
 import sys
 from pathlib import Path
 
-import sqlite_vec
-
 REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from database.sqlite_ext import try_load_vec  # noqa: E402
+
 CORPUS_FILE = Path(__file__).resolve().with_name("corpus.json")
 DEFAULT_DB_PATH = REPO_ROOT / "storage" / "vidhiverse.db"
 
@@ -46,9 +49,7 @@ def load_corpus(db_path: Path, corpus_file: Path = CORPUS_FILE) -> int:
 
     conn = sqlite3.connect(db_path)
     try:
-        conn.enable_load_extension(True)
-        sqlite_vec.load(conn)
-        conn.enable_load_extension(False)
+        try_load_vec(conn)  # optional: the corpus tables do not need it
         conn.execute("PRAGMA foreign_keys = ON;")
 
         for src in corpus["sources"]:
