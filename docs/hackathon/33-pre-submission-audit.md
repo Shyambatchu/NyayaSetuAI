@@ -25,7 +25,7 @@ Focused audit of the working application before the code freeze (2026-12-01 09:1
 | 17 | A | The prompt did not forbid personal advice ("Will I win?"). | P1 | Fixed in the prompt. **Not testable without a live model.** The extractive fallback never gives advice. |
 | 18 | B | Source URLs were the India Code home page. | P1 | Partly fixed: BNS now links to its India Code record (handle 20062, Act ID 2023-45). India Code blocks automated fetches (403), so the IPC and Consumer Protection Act pages couldn't be confirmed and stay generic. **Replace them by hand when verifying the texts.** |
 | 19 | B | All 14 provision texts are `needs_review` (entered from memory). | **P0 for credibility** | Open, manual: compare word for word with India Code |
-| 20 | D | Groq model `llama-3.3-70b-versatile` availability not re-checked. | P1 | Open: check in the Groq console |
+| 20 | D | Live test with real keys: Groq answered 404 for `llama-3.3-70b-versatile` (not available on a free account); `gemini-flash-latest` was overloaded (503). Gemini Flash-Lite also quoted section headings, which the validator rightly rejected. | P0 | Fixed: `gemini-flash-lite-latest` primary, `openai/gpt-oss-120b` fallback, both checked live in JSON mode; prompt says never quote the heading (10/10 valid quotations on 5 demo questions) |
 | 21 | E | Chat content is kept with no retention job (guest expiry not enforced). Mitigated on Render, where the database resets on restart. | P2 | Documented |
 | 22 | C | "Section 302" with no act named is declined, not asked about. Questions naming two articles work. | P2 | Documented |
 | 23 | C | Hindi/Telugu matching uses substrings of hand-picked terms; there is no stemming and no Hindi number words in the claim check. | P2 | Documented |

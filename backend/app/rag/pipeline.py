@@ -36,8 +36,9 @@ Rules:
   Keep act names and section numbers recognisable (e.g. "Article 21", "BNS Section 103").
 - Put a marker like [S1] right after every sentence that states what the law says.
 - For each source you cite, give one exact quotation copied word for word from that
-  source's TEXT (at least 5 words), in the original English even when you answer in
-  another language. Do not translate, change, shorten inside, or join quotations.
+  source's TEXT line (at least 5 words), in the original English even when you answer in
+  another language. Never quote the HEADING or the source label. Do not translate,
+  change, shorten inside, or join quotations.
 - If a source is marked REPEALED, say so and, if a replacement is given, mention it.
 - If the SOURCES do not answer the question, set status to "insufficient_sources" and
   say briefly what you could not find. Do not guess.
@@ -92,8 +93,8 @@ def build_user_prompt(
     blocks = []
     for i, p in enumerate(passages, start=1):
         blocks.append(
-            f"[S{i}] {p.label}\nHEADING: {p.heading or '-'}\nSTATUS: {_status_note(p)}\n"
-            f"TEXT: {p.text}"
+            f"[S{i}] {p.label}\nHEADING (for context, never quote it): {p.heading or '-'}\n"
+            f"STATUS: {_status_note(p)}\nTEXT: {p.text}"
         )
     convo = "\n".join(f"{role.upper()}: {content}" for role, content in history[-4:])
     return (

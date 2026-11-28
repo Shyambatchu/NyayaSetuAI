@@ -20,13 +20,13 @@ services:
       - key: LLM_PROVIDER
         value: gemini
       - key: LLM_MODEL
-        value: gemini-flash-latest # alias that follows the current Flash model (the 2.0 Flash model was shut down 2026-06-01)
+        value: gemini-flash-lite-latest # alias for the current Flash-Lite model: fast, and available on free keys (2.0 Flash was shut down 2026-06-01; flash-latest was often overloaded)
       - key: LLM_API_KEY
         sync: false
       - key: LLM_FALLBACK_PROVIDER
         value: openai_compatible
       - key: LLM_FALLBACK_MODEL
-        value: llama-3.3-70b-versatile
+        value: openai/gpt-oss-120b # llama-3.3-70b-versatile needs a paid Groq plan
       - key: LLM_FALLBACK_API_KEY
         sync: false
       - key: LLM_FALLBACK_BASE_URL
