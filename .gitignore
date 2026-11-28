@@ -35,3 +35,6 @@ legal-data/**/*.html
 Thumbs.db
 .idea/
 .vscode/
+
+# Local presentation notes (kept out of the repo)
+docs/hackathon/34-demo-video-script.md
