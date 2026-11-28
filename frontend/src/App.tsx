@@ -8,16 +8,24 @@ import { useSpeechInput } from './useSpeechInput'
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api/v1'
 const APP_NAME = import.meta.env.VITE_APP_NAME ?? 'VidhiVerse AI'
 const APP_TAGLINE = import.meta.env.VITE_APP_TAGLINE ?? 'Understand Law. Access Justice.'
-const SESSION_STORAGE_KEY = 'vidhiverse_session_id'
 const LANG_STORAGE_KEY = 'vidhiverse_lang'
+// Older builds kept the chat session across reloads; the conversation then continued
+// invisibly (the screen was empty but follow-ups used the old context). Every page
+// load now starts a fresh session, and the stale key is removed.
+const LEGACY_SESSION_KEY = 'vidhiverse_session_id'
+
+type FeedbackKind = 'helpful' | 'not_helpful' | 'incorrect_citation' | 'incorrect_explanation'
+const FEEDBACK_KINDS: FeedbackKind[] = ['helpful', 'not_helpful', 'incorrect_citation', 'incorrect_explanation']
 
 type Message = {
   id: string
   role: 'user' | 'assistant'
   content: string
   answerStatus?: string | null
+  answerMode?: 'ai_explanation' | 'official_quotation' | 'decline'
   citations?: Citation[]
   urgency?: string
+  feedback?: FeedbackKind
 }
 
 async function createSession(): Promise<string> {
@@ -28,6 +36,7 @@ async function createSession(): Promise<string> {
 }
 
 class SessionExpiredError extends Error {}
+class RateLimitedError extends Error {}
 
 async function sendMessage(sessionId: string, content: string, language: Lang) {
   const response = await fetch(`${API_BASE_URL}/chat/sessions/${sessionId}/messages`, {
@@ -36,23 +45,36 @@ async function sendMessage(sessionId: string, content: string, language: Lang) {
     body: JSON.stringify({ content, language }),
   })
   if (response.status === 404) throw new SessionExpiredError()
+  if (response.status === 429) throw new RateLimitedError()
   if (!response.ok) throw new Error('failed to send message')
   return response.json()
 }
 
+async function sendFeedback(sessionId: string, messageId: string, kind: FeedbackKind) {
+  const response = await fetch(`${API_BASE_URL}/chat/messages/${messageId}/feedback`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ session_id: sessionId, kind }),
+  })
+  if (!response.ok) throw new Error('failed to send feedback')
+}
+
 async function freshSession(): Promise<string> {
-  const id = await createSession()
-  localStorage.setItem(SESSION_STORAGE_KEY, id)
-  return id
+  try {
+    localStorage.removeItem(LEGACY_SESSION_KEY)
+  } catch {
+    // storage unavailable: nothing to clean up
+  }
+  return createSession()
 }
 
 export default function App() {
   const [lang, setLang] = useState<Lang>(initialLang)
-  const [sessionId, setSessionId] = useState<string | null>(() => localStorage.getItem(SESSION_STORAGE_KEY))
+  const [sessionId, setSessionId] = useState<string | null>(null)
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
-  const [errorKey, setErrorKey] = useState<'serverDown' | 'sendFailed' | null>(null)
+  const [errorKey, setErrorKey] = useState<'serverDown' | 'sendFailed' | 'rateLimited' | null>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const s = STRINGS[lang]
@@ -112,15 +134,26 @@ export default function App() {
           role: 'assistant',
           content: reply.content,
           answerStatus: reply.answer_status,
+          answerMode: reply.answer_mode,
           citations: reply.citations ?? [],
           urgency: reply.urgency,
         },
       ])
-    } catch {
-      setErrorKey('sendFailed')
+    } catch (err) {
+      setErrorKey(err instanceof RateLimitedError ? 'rateLimited' : 'sendFailed')
     } finally {
       setSending(false)
       textareaRef.current?.focus()
+    }
+  }
+
+  async function rate(messageId: string, kind: FeedbackKind) {
+    if (!sessionId) return
+    try {
+      await sendFeedback(sessionId, messageId, kind)
+      setMessages((prev) => prev.map((m) => (m.id === messageId ? { ...m, feedback: kind } : m)))
+    } catch {
+      setErrorKey('sendFailed')
     }
   }
 
@@ -202,6 +235,11 @@ export default function App() {
                 {s.urgentBadge}
               </a>
             )}
+            {message.role === 'assistant' && message.answerMode && message.answerMode !== 'decline' && (
+              <div className={`answer-mode answer-mode-${message.answerMode}`}>
+                {message.answerMode === 'ai_explanation' ? s.aiExplanationLabel : s.officialQuotationLabel}
+              </div>
+            )}
             <div className="message-bubble">
               {message.role === 'assistant' ? (
                 <AnswerText content={message.content} messageId={message.id} />
@@ -215,6 +253,23 @@ export default function App() {
             {message.citations && (
               <CitationList citations={message.citations} messageId={message.id} strings={s} />
             )}
+            {message.role === 'assistant' &&
+              (message.feedback ? (
+                <p className="feedback-thanks" role="status">
+                  {s.feedbackThanks}
+                </p>
+              ) : (
+                <div className="feedback-row" role="group" aria-label={s.feedbackPrompt}>
+                  <span className="feedback-prompt">{s.feedbackPrompt}</span>
+                  {FEEDBACK_KINDS.filter(
+                    (kind) => message.citations?.length || kind === 'helpful' || kind === 'not_helpful',
+                  ).map((kind) => (
+                    <button key={kind} type="button" className="feedback-button" onClick={() => void rate(message.id, kind)}>
+                      {s.feedback[kind]}
+                    </button>
+                  ))}
+                </div>
+              ))}
           </div>
         ))}
 
@@ -242,7 +297,7 @@ export default function App() {
 
       {(speech.listening || speech.error) && (
         <div className={speech.error ? 'voice-status voice-status-error' : 'voice-status'} aria-live="polite">
-          {speech.error ? s[speech.error] : s.listening}
+          {speech.error ? s[speech.error] : `${s.listening} ${s.voiceNote}`}
         </div>
       )}
 

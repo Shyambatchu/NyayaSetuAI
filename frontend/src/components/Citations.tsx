@@ -9,6 +9,7 @@ export type Citation = {
   label: string
   heading: string | null
   text: string
+  quote: string | null
   source_url: string
   effective_status: string
   validation_status: string
@@ -57,7 +58,7 @@ function CitationCard({ citation, messageId, s }: { citation: Citation; messageI
         {repealed ? (
           <span className="badge badge-repealed">{s.repealed(citation.valid_to)}</span>
         ) : (
-          <span className="badge badge-inforce">{s.inForce}</span>
+          <span className="badge badge-inforce">{s.inForceSince(citation.valid_from)}</span>
         )}
         {verified ? (
           <span className="badge badge-verified">{s.verified(citation.last_verified_at?.slice(0, 10) ?? null)}</span>
@@ -65,6 +66,13 @@ function CitationCard({ citation, messageId, s }: { citation: Citation; messageI
           <span className="badge badge-pending">{s.pendingReview}</span>
         )}
       </div>
+
+      {citation.quote && (
+        <figure className="citation-quote">
+          <figcaption>{s.quotedText}</figcaption>
+          <blockquote lang="en">“{citation.quote}”</blockquote>
+        </figure>
+      )}
 
       {citation.replaced_by && (
         <p className="citation-replaced">

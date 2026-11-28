@@ -1,6 +1,6 @@
 # 32 – Implementation Status (as built for the submission)
 
-**Last updated 2026-11-28.** Code freeze: 2026-12-01 09:18 IST.
+**Last updated 2026-11-28** (after the [pre-submission audit](33-pre-submission-audit.md)). Code freeze: 2026-12-01 09:18 IST.
 
 The documents in `product/` and `technical/` describe the **full product vision**. This page is the single record of **what is actually built** in the hackathon submission, and where the build differs from those designs. If this page and a design document disagree about what exists, this page is right; the design document describes the target.
 
@@ -19,7 +19,8 @@ The documents in `product/` and `technical/` describe the **full product vision*
 | Hindi & Telugu (beta) | Language switch; fully translated UI; answers, declines, disclaimers in the user's language; official law always shown and validated in English; typed script overrides the switch; "beta, machine-translated" notice | `frontend/src/i18n.ts`, `backend/app/rag/i18n.py` |
 | Voice input | Mic button using the browser's speech recognition (`en-IN`/`hi-IN`/`te-IN`); text goes into the box for the user to check, never auto-sent; hidden where unsupported | `frontend/src/useSpeechInput.ts` |
 | UI | Start screen (heading, three trust points, translated starter questions); citation markers and cards with in-force/repealed and verified/pending-review badges, replacement link, official text, source link; New chat; mobile layout | `frontend/src/` |
-| Tests | 25 backend tests: validator, reference parsing, date filtering, demo questions, declines, follow-ups, Hindi/Telugu, urgency | `backend/tests/` |
+| Tests | 72 backend tests: validator and claim check, reference parsing, search precision, date filtering, demo questions, declines, follow-ups, Hindi/Telugu, urgency, Gemini/Groq failure paths (faked HTTP), rate limits, feedback | `backend/tests/` |
+| Audit hardening (2026-11-28) | Claim check on AI explanations; answer labelled AI explanation vs official quotation; checked quotation and effective dates on cards; answer feedback; rate limits; fresh session per page load. See [33](33-pre-submission-audit.md) | |
 | Deployment config | Render blueprint (backend) + Cloudflare Pages (frontend) | `render.yaml`, roadmap §0 |
 
 ## 2. Different from the design documents
@@ -52,7 +53,7 @@ Document upload and explainer · full legal research (search, compare with diff,
 ```bash
 cd backend && .venv/Scripts/python -m uvicorn app.main:app --port 8000   # creates and seeds storage/vidhiverse.db
 cd frontend && npm run dev                                               # http://localhost:5173
-cd backend && .venv/Scripts/python -m pytest -q                          # 25 tests
+cd backend && .venv/Scripts/python -m pytest -q                          # 72 tests
 ```
 
 Without an LLM key the chatbot still works: it answers by quoting the verified provisions directly.

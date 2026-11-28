@@ -38,6 +38,14 @@ type Strings = {
   micDenied: string
   micError: string
   voiceNote: string
+  aiExplanationLabel: string
+  officialQuotationLabel: string
+  quotedText: string
+  inForceSince: (date: string) => string
+  feedbackPrompt: string
+  feedback: { helpful: string; not_helpful: string; incorrect_citation: string; incorrect_explanation: string }
+  feedbackThanks: string
+  rateLimited: string
 }
 
 const en: Strings = {
@@ -81,6 +89,19 @@ const en: Strings = {
   micDenied: 'Microphone access is blocked. Allow it in your browser settings, or type instead.',
   micError: 'Couldn’t hear that. Please try again, or type your question.',
   voiceNote: 'Your browser converts speech to text (Chrome uses Google).',
+  aiExplanationLabel: 'AI explanation. Every citation was checked; read the official text below.',
+  officialQuotationLabel: 'Official text, quoted directly from the law',
+  quotedText: 'Quoted from the official text',
+  inForceSince: (date) => `In force since ${date}`,
+  feedbackPrompt: 'Was this answer right?',
+  feedback: {
+    helpful: 'Helpful',
+    not_helpful: 'Not helpful',
+    incorrect_citation: 'Wrong citation',
+    incorrect_explanation: 'Wrong explanation',
+  },
+  feedbackThanks: 'Thank you. Your feedback was recorded.',
+  rateLimited: 'Too many messages in a short time. Please wait a minute and try again.',
 }
 
 const hi: Strings = {
@@ -124,6 +145,19 @@ const hi: Strings = {
   micDenied: 'माइक्रोफ़ोन की अनुमति बंद है। ब्राउज़र सेटिंग में अनुमति दें, या टाइप करें।',
   micError: 'आवाज़ समझ नहीं आई। फिर से बोलें, या अपना सवाल टाइप करें।',
   voiceNote: 'आपका ब्राउज़र आवाज़ को टेक्स्ट में बदलता है (Chrome में Google)।',
+  aiExplanationLabel: 'AI द्वारा समझाया गया। हर उद्धरण जाँचा गया है; नीचे आधिकारिक पाठ पढ़ें।',
+  officialQuotationLabel: 'कानून का आधिकारिक पाठ, सीधे उद्धृत',
+  quotedText: 'आधिकारिक पाठ से उद्धरण',
+  inForceSince: (date) => `${date} से लागू`,
+  feedbackPrompt: 'क्या यह जवाब सही था?',
+  feedback: {
+    helpful: 'मददगार',
+    not_helpful: 'मददगार नहीं',
+    incorrect_citation: 'गलत स्रोत',
+    incorrect_explanation: 'गलत व्याख्या',
+  },
+  feedbackThanks: 'धन्यवाद। आपकी प्रतिक्रिया दर्ज हो गई।',
+  rateLimited: 'कम समय में बहुत सारे संदेश। कृपया एक मिनट रुककर फिर कोशिश करें।',
 }
 
 const te: Strings = {
@@ -167,6 +201,19 @@ const te: Strings = {
   micDenied: 'మైక్రోఫోన్ అనుమతి నిలిపివేయబడింది. బ్రౌజర్ సెట్టింగ్‌లలో అనుమతించండి, లేదా టైప్ చేయండి.',
   micError: 'మాట వినబడలేదు. మళ్లీ ప్రయత్నించండి, లేదా మీ ప్రశ్నను టైప్ చేయండి.',
   voiceNote: 'మీ బ్రౌజర్ మాటను టెక్స్ట్‌గా మారుస్తుంది (Chromeలో Google).',
+  aiExplanationLabel: 'AI వివరణ. ప్రతి ఉల్లేఖనం సరిచూడబడింది; కింద అధికారిక పాఠం చదవండి.',
+  officialQuotationLabel: 'చట్టం యొక్క అధికారిక పాఠం, నేరుగా ఉల్లేఖించబడింది',
+  quotedText: 'అధికారిక పాఠం నుండి ఉల్లేఖనం',
+  inForceSince: (date) => `${date} నుండి అమలులో ఉంది`,
+  feedbackPrompt: 'ఈ సమాధానం సరైనదేనా?',
+  feedback: {
+    helpful: 'ఉపయోగపడింది',
+    not_helpful: 'ఉపయోగపడలేదు',
+    incorrect_citation: 'తప్పు మూలం',
+    incorrect_explanation: 'తప్పు వివరణ',
+  },
+  feedbackThanks: 'ధన్యవాదాలు. మీ అభిప్రాయం నమోదైంది.',
+  rateLimited: 'తక్కువ సమయంలో చాలా సందేశాలు. దయచేసి ఒక నిమిషం ఆగి మళ్లీ ప్రయత్నించండి.',
 }
 
 export const STRINGS: Record<Lang, Strings> = { en, hi, te }

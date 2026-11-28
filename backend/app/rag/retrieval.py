@@ -38,7 +38,18 @@ STOPWORDS = set(
     being person people someone something anything everything every each give given make made
     know need needs like still ever never even really much many thing things way ways time
     times year years day days able allowed happen happens happened okay mean means said says
-    say tell told ask asked going come came""".split()
+    say tell told ask asked going come came file files filed filing case cases help problem
+    problems issue issues matter matters rule rules process procedure steps step apply
+    against towards regarding among between before after during because while""".split()
+)
+
+# A question with nothing searchable of its own only borrows the previous question's
+# sources when it reads as a follow-up ("what if...", "tell me anyway"), so a new
+# topic ("How do I file an FIR?") is never answered with the last topic's law.
+FOLLOW_UP_CUES = re.compile(
+    r"\b(what if|and if|if so|what about|how about|anyway|also|instead|more|else|same|then)\b"
+    "|अगर|फिर|इसके बारे|और क्या|ఒకవేళ|మరి|అయితే",
+    re.I,
 )
 
 MONTHS = {
@@ -97,6 +108,7 @@ class Passage:
     valid_to: str | None
     last_verified_at: str | None
     replaced_by: str | None = None  # e.g. "BNS Section 103(1)"
+    search_text: str = ""  # chunk content (heading, text, search terms); never shown as law
 
     @property
     def label(self) -> str:
@@ -149,6 +161,7 @@ _SEC_THEN_ACT = re.compile(
 _ACT_THEN_SEC = re.compile(rf"\b({_ALIAS})\s*(?:section|sec\.?|s\.)?\s*{_NUM}\b")
 # "302 ipc"
 _NUM_THEN_ACT = re.compile(rf"\b{_NUM}\s+(?:of\s+)?(?:the\s+)?({_ALIAS})\b")
+_YEAR_LIKE = re.compile(r"\d{4}")
 _ARTICLE = re.compile(rf"\b(?:article|art\.)\s*{_NUM}\b")
 
 
@@ -172,10 +185,15 @@ def parse_references(question: str) -> list[Reference]:
 
     for m in _SEC_THEN_ACT.finditer(q):
         add(_act_for_alias(m.group(2)), m.group(1), m.group(0))
+    # Without the word "section", a 4-digit number next to an act name is its year
+    # ("Consumer Protection Act 2019", "IPC 1860"), never a section: no act here has
+    # 1,000 sections.
     for m in _ACT_THEN_SEC.finditer(q):
-        add(_act_for_alias(m.group(1)), m.group(2), m.group(0))
+        if not _YEAR_LIKE.fullmatch(m.group(2)):
+            add(_act_for_alias(m.group(1)), m.group(2), m.group(0))
     for m in _NUM_THEN_ACT.finditer(q):
-        add(_act_for_alias(m.group(2)), m.group(1), m.group(0))
+        if not _YEAR_LIKE.fullmatch(m.group(1)):
+            add(_act_for_alias(m.group(2)), m.group(1), m.group(0))
     for m in _ARTICLE.finditer(q):
         add("act-coi", m.group(1), m.group(0))
 
@@ -204,9 +222,51 @@ def parse_law_as_of(question: str, today: date | None = None) -> str:
     return today.isoformat()
 
 
-def fts_query(question: str) -> str | None:
+def query_terms(question: str) -> list[str]:
     words = re.findall(r"[a-z]{3,}", question.lower())
-    terms = [w for w in dict.fromkeys(words) if w not in STOPWORDS]
+    return [w for w in dict.fromkeys(words) if w not in STOPWORDS]
+
+
+def _term_pattern(term: str) -> re.Pattern[str]:
+    # Same matching idea as the FTS query: word-start prefix of 5 letters for long words.
+    stem = term[:5] if len(term) >= 5 else term
+    return re.compile(r"\b" + re.escape(stem), re.I)
+
+
+def precision_filter(question: str, passages: list[Passage]) -> list[Passage]:
+    """Drop weak keyword matches.
+
+    FTS OR-matching returns a provision when any single word hits, so "punishment for
+    murder" also pulled in the cheating section, and "FIR against the police" pulled in
+    arrest and consumer provisions. Only terms the library knows (that hit some result)
+    count. A result is kept when it matches as many known terms as the best result, or
+    at least two; the best result must cover over half of the known terms, or two.
+    """
+    terms = query_terms(question)
+    if not passages or not terms:
+        return []
+    patterns = {t: _term_pattern(t) for t in terms}
+    hits = {p.chunk_id: {t for t, pat in patterns.items() if pat.search(p.search_text)} for p in passages}
+    known = set().union(*hits.values())
+    if not known:
+        return []
+    best = max(len(h) for h in hits.values())
+    if best < 2 and best / len(known) <= 0.5:
+        return []
+    kept = [p for p in passages if len(hits[p.chunk_id]) == best or len(hits[p.chunk_id]) >= 2]
+    if best == 1:
+        # A one-word match counts only if the word is in the provision's own heading or
+        # text, not just its plain-language search terms ("phone", "police").
+        kept = [
+            p
+            for p in kept
+            if any(patterns[t].search(f"{p.heading or ''} {p.text}") for t in hits[p.chunk_id])
+        ]
+    return kept
+
+
+def fts_query(question: str) -> str | None:
+    terms = query_terms(question)
     if not terms:
         return None
     # Prefix match so "cheated" also finds "cheats"/"cheating" (porter stems help too).
@@ -221,7 +281,8 @@ SELECT c.id, s.id, s.source_id, a.id, a.short_title, s.section_number, s.heading
           FROM section_concordance sc
           JOIN legal_sections ns ON ns.id = sc.new_section_id
           JOIN legal_acts na ON na.id = ns.act_id
-         WHERE sc.old_section_id = s.id LIMIT 1) AS replaced_by
+         WHERE sc.old_section_id = s.id LIMIT 1) AS replaced_by,
+       c.content
 FROM legal_chunks c
 JOIN legal_sections s ON s.id = c.section_id
 JOIN legal_acts a ON a.id = s.act_id
@@ -254,6 +315,7 @@ def _to_passage(row) -> Passage:
         valid_to=row[12],
         last_verified_at=row[13],
         replaced_by=replaced_by,
+        search_text=row[15] or "",
     )
 
 
@@ -351,10 +413,10 @@ async def keyword_search(
                 " AND c.valid_from <= :asof AND (c.valid_to IS NULL OR c.valid_to >= :asof)"
                 " ORDER BY bm25(legal_chunks_fts) LIMIT :limit"
             ),
-            {"q": query, "asof": law_as_of, "limit": limit},
+            {"q": query, "asof": law_as_of, "limit": max(limit * 3, 8)},
         )
     ).all()
-    return [_to_passage(r) for r in rows]
+    return precision_filter(question, [_to_passage(r) for r in rows])[:limit]
 
 
 async def retrieve(
@@ -373,9 +435,10 @@ async def retrieve(
     if not refs:
         result.passages = await native_search(session, question, result.law_as_of)
         result.passages += await keyword_search(session, question, result.law_as_of)
-        # Follow-up with nothing searchable of its own ("what if I post it online?",
-        # "tell me anyway"): fall back to the previous question's context.
-        if not result.passages and previous_question:
+        # Follow-up with nothing searchable of its own ("tell me anyway", "what if I do
+        # it online?"): fall back to the previous question's context -- only when it reads
+        # as a follow-up, so a new topic is declined rather than answered with old law.
+        if not result.passages and previous_question and FOLLOW_UP_CUES.search(question):
             previous = await retrieve(session, previous_question)
             result.passages = previous.passages
             result.not_found = previous.not_found

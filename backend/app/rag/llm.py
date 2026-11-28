@@ -37,12 +37,13 @@ async def _gemini(model: str, api_key: str, system: str, user: str) -> LLMReply:
     async with httpx.AsyncClient(timeout=TIMEOUT) as client:
         r = await client.post(url, json=payload, headers={"x-goog-api-key": api_key})
     if r.status_code != 200:
-        raise LLMError(f"gemini {r.status_code}: {r.text[:200]}")
+        raise LLMError(f"gemini: HTTP {r.status_code}")
     data = r.json()
     try:
         text = "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
     except (KeyError, IndexError) as exc:
-        raise LLMError(f"gemini: unexpected response {str(data)[:200]}") from exc
+        reason = (data.get("candidates") or [{}])[0].get("finishReason") or data.get("promptFeedback")
+        raise LLMError(f"gemini: no answer text ({reason})"[:120]) from exc
     usage = data.get("usageMetadata", {})
     return LLMReply(
         text, "gemini", model, usage.get("promptTokenCount"), usage.get("candidatesTokenCount")
@@ -62,12 +63,12 @@ async def _openai_compatible(
     async with httpx.AsyncClient(timeout=TIMEOUT) as client:
         r = await client.post(url, json=payload, headers={"Authorization": f"Bearer {api_key}"})
     if r.status_code != 200:
-        raise LLMError(f"openai_compatible {r.status_code}: {r.text[:200]}")
+        raise LLMError(f"openai_compatible: HTTP {r.status_code}")
     data = r.json()
     try:
         text = data["choices"][0]["message"]["content"]
     except (KeyError, IndexError) as exc:
-        raise LLMError(f"openai_compatible: unexpected response {str(data)[:200]}") from exc
+        raise LLMError("openai_compatible: unexpected response shape") from exc
     usage = data.get("usage", {})
     return LLMReply(
         text, "openai_compatible", model, usage.get("prompt_tokens"), usage.get("completion_tokens")
@@ -107,7 +108,16 @@ async def generate(system: str, user: str) -> tuple[LLMReply | None, list[str]]:
     errors: list[str] = []
     for provider, model, key, base in configured_providers():
         try:
-            return await _call(provider, model, key, base, system, user), errors
-        except (LLMError, httpx.HTTPError) as exc:
-            errors.append(f"{provider}: {exc}"[:300])
+            reply = await _call(provider, model, key, base, system, user)
+            if not reply.text.strip():
+                raise LLMError(f"{provider}: empty reply")
+            return reply, errors
+        except LLMError as exc:
+            errors.append(str(exc)[:300])
+        except httpx.TimeoutException:
+            errors.append(f"{provider}: timeout")
+        except Exception as exc:  # noqa: BLE001 -- any provider failure must fall through
+            # Malformed bodies (ValueError), network errors, unexpected shapes. Only the
+            # exception type is recorded: no prompt or user text goes into the trace.
+            errors.append(f"{provider}: {type(exc).__name__}")
     return None, errors

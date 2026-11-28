@@ -181,7 +181,8 @@ Body `{"password":"..."}` (guests omit it). `202 {"status":"scheduled"}`; login 
 
 > **As built for the submission:** the request is `{"content": "...", "language": "en" | "hi" | "te"}`. The response is a single JSON object, with no SSE:
 > `{id, role, content, answer_status, created_at, citations: [{marker: "S1", label, act_title, heading, text, source_url, effective_status, validation_status, valid_from, valid_to, last_verified_at, replaced_by}], urgency, law_as_of, language}`.
-> Also built: `POST /chat/sessions` and `GET /health`. Everything else in this document is the target design. See [32](../hackathon/32-implementation-status.md).
+> The response also carries `answer_mode` (`ai_explanation` | `official_quotation` | `decline`), and each citation carries `quote`, the checked words the answer relies on. Blank messages get 422, and rate limits return 429.
+> Also built: `POST /chat/sessions`, `GET /health`, and `POST /chat/messages/{id}/feedback` with `{session_id, kind: helpful | not_helpful | incorrect_citation | incorrect_explanation}` → 204. Everything else in this document is the target design. See [32](../hackathon/32-implementation-status.md).
 
 Request:
 ```json

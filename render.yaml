@@ -20,7 +20,7 @@ services:
       - key: LLM_PROVIDER
         value: gemini
       - key: LLM_MODEL
-        value: gemini-2.0-flash
+        value: gemini-flash-latest # alias that follows the current Flash model (the 2.0 Flash model was shut down 2026-06-01)
       - key: LLM_API_KEY
         sync: false
       - key: LLM_FALLBACK_PROVIDER
