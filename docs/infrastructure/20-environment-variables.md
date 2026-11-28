@@ -57,7 +57,7 @@ RERANKER_MODEL=
 CITATION_ENTAILMENT_ENABLED=false
 
 # Language and voice
-ENABLED_LANGUAGES=en
+ENABLED_LANGUAGES=en,hi,te
 TRANSLATION_PROVIDER=llm
 SPEECH_PROVIDER=none
 BHASHINI_API_KEY=
@@ -100,7 +100,7 @@ VITE_APP_DESCRIPTION=VidhiVerse AI is an AI-powered conversational legal assista
 | `LLM_BASE_URL` | Provider-specific | Ollama default `http://localhost:11434` |
 | `LLM_DATA_POLICY` | Yes | `may_train`, `no_train`, `local`. Operator sets after reading terms. Defaults to the most restrictive assumption. |
 | `LLM_ALLOW_USER_DOCUMENTS` | No | Ignored and treated as false when policy is `may_train` |
-| `ENABLED_LANGUAGES` | Yes | Comma-separated ISO codes. `en` until another language passes validation. |
+| `ENABLED_LANGUAGES` | Yes | Comma-separated ISO codes. `en,hi,te` in the submission, with Hindi and Telugu as beta (D-26). A language not listed falls back to English. |
 | `TRANSLATION_PROVIDER` | Yes | `llm`, `bhashini`, `none` |
 | `SPEECH_PROVIDER` | Yes | `none`, `bhashini`; browser voice needs no backend |
 | `SERPAPI_ENABLED` | Yes | Off until the admin intends to use credits |

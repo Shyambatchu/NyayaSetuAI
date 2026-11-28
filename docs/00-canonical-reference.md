@@ -1,5 +1,7 @@
 # 00 – Canonical Reference (Single Source of Truth)
 
+> **What is built for the submission** (as opposed to the target design defined here): [32 – Implementation Status](hackathon/32-implementation-status.md). As of 2026-11-28, F-CHAT is built; F-LANG (Hindi/Telugu) is beta; F-VOICE is built for input only. Everything else is target design.
+
 Every other document **links here instead of redefining** names. If a document disagrees with this file, this file wins and the other document has a bug.
 
 ## 1. Evidence labels

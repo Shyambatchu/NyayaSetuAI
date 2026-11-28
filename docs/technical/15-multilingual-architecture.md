@@ -1,5 +1,14 @@
 # 15 – Multilingual Architecture
 
+> **As built for the submission (2026-11-28, D-26):** Hindi and Telugu ship as **beta**, using a simpler design than the one below.
+> - UI strings are in `frontend/src/i18n.ts`, and fixed answer texts in `backend/app/rag/i18n.py`.
+> - Questions typed in Hindi or Telugu are matched with search terms for each provision (`database/seeds/corpus_i18n.json`). Native words for Article/Section and act names are mapped to their English forms.
+> - The script the user types in overrides the language switch.
+> - The LLM answers directly in the user's language. Quotations stay in the official English and are the only text validated.
+> - Voice **input** uses the browser's speech recognition. There is no translation provider, glossary or read-aloud yet.
+>
+> See [32](../hackathon/32-implementation-status.md#2-different-from-the-design-documents).
+
 ## 1. Language plan
 
 **Priorities (provisional, [D-25](../review/decision-register.md)):**

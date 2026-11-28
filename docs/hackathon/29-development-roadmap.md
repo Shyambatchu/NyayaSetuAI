@@ -10,9 +10,22 @@ deployed demo rather than a partial, broken attempt at everything.
 
 **Cut entirely for this submission** (all deferred to post-hackathon, not abandoned):
 full auth/registration (guest-only sessions instead — also better UX, no sign-up friction),
-document explainer, legal research module, guided workflows, Hindi/Telugu, Legal Aid
-Navigator, case companion, SerpApi, admin UI. Reasons are in the
+document explainer, legal research module, guided workflows, Legal Aid
+Navigator, case companion, SerpApi, admin UI. (Hindi/Telugu were on this list too. They
+were brought back as beta on 2026-11-28; see the status update above.) Reasons are in the
 [decision register](../review/decision-register.md) (D-01, D-03, D-04, D-05, D-07, D-18, D-22).
+
+## Status update — 2026-11-28 (3 days to freeze)
+
+| Phase | Status |
+|---|---|
+| 1. Scaffold + deploy skeleton | Code done; **Render/Cloudflare deploy not yet done** (manual steps below) |
+| 2. Corpus | Done (14 provisions); **texts still to verify against India Code** |
+| 3. RAG pipeline | Done: keyword + direct reference search, Gemini/Groq, citation validator, evidence gate and refusals. Vector search was dropped (not needed for 14 provisions) |
+| 4. Chat API + UI | Done, without streaming: citation cards, mobile layout |
+| 5. Rehearse + submit | Not started. Description drafted in [31](31-submission-description.md) |
+
+**Scope change (D-26):** Hindi and Telugu (beta) and browser voice input were added on 2026-11-28 to close the access gap for citizens who can't type in English. They are not cut, as the list below originally said. Full detail: [32 – Implementation Status](32-implementation-status.md).
 
 ## 0. Deployment is a Day-1 task, not a Week-4 task
 

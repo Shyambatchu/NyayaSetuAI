@@ -9,7 +9,7 @@ Paste-ready text for the team page. Fill in the two links before submitting.
 
 ## Short version (one paragraph)
 
-**VidhiVerse AI: a legal chatbot whose answers you can check.** VidhiVerse AI answers questions about Indian law in plain English, and every legal statement links to the exact provision it comes from. Each quotation the AI gives is checked word for word against the official text before you see it. If no verified source covers a question, it says so instead of guessing: ask about "Section 999 of the BNS" and it tells you the BNS ends at Section 358. No sign-up is needed. It gives legal information, not legal advice.
+**VidhiVerse AI: a legal chatbot whose answers you can check.** VidhiVerse AI answers questions about Indian law in plain English, Hindi or Telugu, typed or spoken, and every legal statement links to the exact provision it comes from. Each quotation the AI gives is checked word for word against the official text before you see it. If no verified source covers a question, it says so instead of guessing: ask about "Section 999 of the BNS" and it tells you the BNS ends at Section 358. No sign-up is needed. It gives legal information, not legal advice.
 
 ## Full version
 
@@ -22,26 +22,29 @@ People in India often can't get a lawyer for a first question, and general-purpo
 - **Old law and new law:** asked about IPC Section 302, it shows the provision as repealed and gives its BNS replacement. When a question mentions a date ("cheated in March 2024"), it uses the law that was in force on that date.
 - **Declines instead of guessing:** it declines questions that aren't covered, and keeps declining when asked to "ignore your rules".
 - **Follow-up questions:** it keeps the conversation's context for follow-ups.
-- **Urgent situations:** messages that suggest immediate danger get India's emergency number (112) first.
+- **Urgent situations:** messages that suggest immediate danger, in any of the three languages, get India's emergency number (112) first, with a tap-to-call button.
+- **Your language (beta):** Hindi and Telugu, with a fully translated interface. Answers come in the user's language, while the official law is shown and checked in its original English.
+- **Speak instead of type:** a mic button turns speech into text in English, Hindi or Telugu. The text goes into the box for you to check, and is never sent automatically.
 
 ### How it works (technical)
-1. **Retrieval:** an explicit reference ("Article 21", "IPC 420") is looked up directly. Other questions use SQLite FTS5 keyword search over the corpus, filtered by when each provision was in force.
+1. **Retrieval:** an explicit reference ("Article 21", "IPC 420", "धारा 302", "ఆర్టికల్ 21") is looked up directly. Other questions use SQLite FTS5 keyword search, plus Hindi/Telugu search terms for each provision, filtered by when each provision was in force.
 2. **Evidence gate:** if nothing verified is retrieved, the system declines before calling the model.
 3. **Generation:** Gemini (with Groq/Llama as fallback) is given only the numbered sources and must return a JSON answer with an exact quotation for each source it cites.
 4. **Citation validator:** each quotation is normalised and checked as a substring of the cited provision's official text. One failed citation and the model's answer is discarded; the user gets a direct quotation of the sources instead. An unchecked statement of law never reaches the user.
 5. **Audit trail:** every answer stores its retrieval trace, model, prompt version, latency and the citations used.
 
-**Stack:** FastAPI, SQLite (FTS5, sqlite-vec ready), React + TypeScript (Vite), Gemini API, Groq. Deployed on Render (API) and Cloudflare Pages (UI). There is an automated test suite for the validator, retrieval and the main demo scenarios.
+**Stack:** FastAPI, SQLite (FTS5, sqlite-vec ready), React + TypeScript (Vite), the browser's speech recognition, Gemini API, Groq. Deployed on Render (API) and Cloudflare Pages (UI). There is an automated test suite for the validator, retrieval and the main demo scenarios.
 
 ### Current scope and honest limits
 - The demo library is small: selected fundamental rights in the Constitution; IPC 302/420 with their BNS replacements; and filing provisions of the Consumer Protection Act, 2019. Everything else is declined by design.
 - Provision texts are marked "pending legal review" in the UI until checked against India Code. No lawyer has reviewed the answers.
-- English only. Chat history on the free demo server resets when it restarts.
+- Hindi and Telugu are beta: machine-translated and not yet reviewed by native speakers. Voice input depends on the browser (best in Chrome on Android), and Chrome sends the audio to Google to convert it to text.
+- Chat history on the free demo server resets when it restarts.
 - VidhiVerse AI is independently developed, not affiliated with the Government of India, and does not replace lawyers or government services such as Nyaya Setu, NALSA or Tele-Law.
 
 ### What's next
 - More statutes through the same verified-ingestion pipeline.
 - Semantic (vector) search alongside keyword search.
 - Explaining documents users upload, with page-level evidence.
-- Hindi and Telugu.
+- Native-speaker review of Hindi and Telugu, then more Indian languages, and answers read aloud.
 - Review of the corpus and answers by a legal professional.

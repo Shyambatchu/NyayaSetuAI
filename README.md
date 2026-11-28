@@ -8,13 +8,25 @@ VidhiVerse AI is an AI-powered conversational legal assistant that helps Indian 
 
 Built for the AI for Lawyers Hackathon 2026, **PS-02 – Access to Justice: Legal Information Chatbot**.
 
-> **Status: documentation only.** No application code exists yet, and no cloud infrastructure has been created.
+> **Status (2026-11-28): working prototype.** A citation-validated legal chatbot in English, Hindi and Telugu (beta), with voice input, is built and tested. See **[what is built](docs/hackathon/32-implementation-status.md)**. The rest of this page and the design docs describe the full product vision.
 >
 > **Independently developed.** Not affiliated with, or endorsed by, the Government of India, the Department of Justice or any government service, including NYAYA-SETU. It does not replace lawyers or government legal services. VidhiVerse AI is a working product name. Its trademark, domain and brand availability have not been verified ([D-17](docs/review/decision-register.md)).
 >
 > General legal information only, not legal advice.
 
-## What it will do
+## Built for the submission
+
+- **Ask in English, Hindi or Telugu, typed or spoken.** Answers come in the user's language. The official law is quoted in English.
+- **Every answer is checked against the law it cites.** Numbered citation cards show the provision, whether it is in force or repealed (for example, IPC 302 is shown with its BNS 103(1) replacement), the official text and a source link.
+- **A quotation check:** the AI's quotations must match the official text word for word, or its answer is replaced by direct quotation of the sources.
+- **It declines rather than guesses.** "BNS Section 999" gets "the BNS ends at Section 358", and the refusal holds even if the user asks it to ignore its rules.
+- **The law as of a date:** "cheated in March 2024" uses the IPC, not the BNS.
+- **No sign-up.** It works on mobile and still answers without an LLM key, by quoting the sources.
+- **Library:** 14 provisions from the Constitution, IPC/BNS and the Consumer Protection Act, 2019.
+
+Run it: [docs/hackathon/32-implementation-status.md §5](docs/hackathon/32-implementation-status.md#5-how-to-run-locally).
+
+## Full product vision
 
 Ask a legal question in everyday language and have a conversation. The chatbot is the product. These capabilities support it:
 
@@ -27,7 +39,7 @@ Ask a legal question in everyday language and have a conversation. The chatbot i
 | **Legal Aid Navigation** | P1 | Free legal aid, Legal Services Authorities, links to NALSA and Tele-Law |
 | **Personal Legal Matter Companion** | P1, optional | Basic document organisation, timelines, user-confirmed reminders |
 
-English is the complete P0 experience. Hindi and Telugu are P1, subject to time, API availability and language-quality validation. Additional Indian languages are P2. If it cannot verify something, it says so and does not invent it.
+English is the complete experience. Hindi and Telugu ship as beta, pending native-speaker review. Additional Indian languages are P2. If it cannot verify something, it says so and does not invent it.
 
 ```mermaid
 flowchart LR
@@ -44,7 +56,9 @@ flowchart LR
 
 ## Stack
 
-React, TypeScript, Vite, Material UI, Redux Toolkit, PDF.js · Python, FastAPI · SQLite with sqlite-vec + FTS5 (single file, no server, no Docker) · open multilingual embeddings · configurable LLM · PyMuPDF, Tesseract · SerpApi for admin discovery only. Local-first and zero-cost-first.
+**As built:** React + TypeScript (Vite), with browser speech recognition for voice input · Python, FastAPI · SQLite with FTS5 (one file, no server, no Docker) · Gemini, with Groq as fallback · Render and Cloudflare Pages.
+
+**Planned in the full design:** Material UI, Redux Toolkit, PDF.js, sqlite-vec vector search with multilingual embeddings, PyMuPDF, Tesseract, and SerpApi for admin discovery.
 
 ## Documentation
 
@@ -57,11 +71,12 @@ React, TypeScript, Vite, Material UI, Redux Toolkit, PDF.js · Python, FastAPI �
 | Data | [Database schema](docs/technical/11-database-schema.md), [Legal ingestion](docs/technical/10-legal-data-ingestion.md) |
 | API | [API specification](docs/technical/12-api-specification.md) |
 | Setup | [Local setup](docs/infrastructure/18-local-development-setup.md), [Installation](docs/infrastructure/21-installation-guide.md) |
+| What is built | [Implementation status](docs/hackathon/32-implementation-status.md), [Submission description](docs/hackathon/31-submission-description.md) |
 | Plan | [Roadmap](docs/hackathon/29-development-roadmap.md), [Implementation checklist](docs/review/implementation-checklist.md) |
 | Open questions | [Decision register](docs/review/decision-register.md) |
 | Risks | [Limitations and risks](docs/hackathon/30-known-limitations-and-risks.md) |
 
-## Local URLs (once implemented)
+## Local URLs
 
 | Service | URL |
 |---|---|

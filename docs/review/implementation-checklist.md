@@ -1,5 +1,7 @@
 # Implementation Checklist
 
+> **For the hackathon submission**, this full-plan checklist was replaced by the compressed 13-day plan in [29](../hackathon/29-development-roadmap.md). What actually shipped, and what is left before submission, is in [32](../hackathon/32-implementation-status.md). The gates below remain the plan for the full product.
+
 Work through the gates in order. Do not begin cloud deployment in any of them. **The conversational chatbot is the primary deliverable, and P1 starts only after the P0 gate.**
 
 ## Gate 0 – Before coding

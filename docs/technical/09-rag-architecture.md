@@ -1,6 +1,8 @@
 # 09 – RAG Architecture
 
-Code lives in `backend/app/ai/`. All design here is **[PROPOSED]**; thresholds are starting values to tune with the evaluation set.
+> **As built for the submission (D-27, D-28):** retrieval uses FTS5 keyword search, direct Article/Section lookup and Hindi/Telugu search terms, with no vector search. Generation runs through Gemini, then Groq. The citation validator checks every quotation word for word, and if it fails, the answer falls back to quoting the sources. See [32](../hackathon/32-implementation-status.md).
+
+Code lives in `backend/app/rag/` (the design said `backend/app/ai/`). All design here is **[PROPOSED]**; thresholds are starting values to tune with the evaluation set.
 
 ## 1. Query pipeline
 

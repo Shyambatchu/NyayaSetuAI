@@ -22,10 +22,11 @@ The chatbot comes first in the build, the demo and the pitch. The audience is "A
 | P0 (full plan) | Legal document explainer | Main differentiating depth | No — cut, see [29](29-development-roadmap.md) |
 | P0 (full plan) | Citation-backed legal research | Strengthens each answer; speaks to lawyers | No — cut |
 | P1 | Three reviewed workflows | Next steps, if reviewed in time | No — cut (also D-04) |
-| P1 | Hindi and Telugu | Access, subject to time, API availability and language-quality validation; provisional (D-25) | No — cut |
+| P1 | Hindi and Telugu | Access for citizens who don't read English | **Yes, as beta** (added 2026-11-28, D-26). Native review still pending |
 | P1 | Legal Aid Navigator | Strong impact at modest cost | No — cut |
 | P1 | Basic case companion | Optional and time-boxed | No — cut |
-| P2 | Voice, more languages, advanced case management, collaboration, SaaS | Future roadmap | No |
+| P2 → in | Voice **input** (browser speech recognition, en/hi/te) | Lets people speak instead of typing in Indic scripts | **Yes** (added 2026-11-28, D-26). No read-aloud |
+| P2 | Voice output, more languages, advanced case management, collaboration, SaaS | Future roadmap | No |
 
 ## 3. PS-02 fit
 

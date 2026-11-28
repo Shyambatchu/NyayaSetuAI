@@ -15,7 +15,7 @@ Assumed 10–12 minutes, including the demo. Adjust to the official format ([D-0
 | 10 | Legal source reliability | Official sources, human verification, versions, SerpApi as discovery only | 0:20 |
 | 11 | Measured results | **Actual** citation, retrieval and evidence numbers, sample size, date, shortfalls. Omit any not measured. | 0:20 |
 | 12 | Safety and privacy | Five layers, deletion, human review, what we do not claim | 0:15 |
-| 13 | Impact and roadmap | Intended versus measured impact; voice, more languages and collaboration later; free core stays free | 0:15 |
+| 13 | Impact and roadmap | Intended versus measured impact; Hindi/Telugu and voice input already in beta; read-aloud, more languages and collaboration later; free core stays free | 0:15 |
 | Appendix | Q&A | Below | n/a |
 
 ## Prepared Q&A

@@ -12,10 +12,10 @@ Likelihood and impact: High, Medium, Low. Scores are judgement calls.
 | R-04 | No qualified legal reviewer | Medium | High | Appoint now; otherwise disclose | TBD |
 | R-05 | Citation validation passes a real but irrelevant source | Medium | High | Human evaluation, optional entailment check | AI engineer |
 | R-06 | Stale law: amendments are missed | Medium | High | Verification dates, 180-day flags, update checks. MVP has no continuous monitoring. | Data lead |
-| R-07 | Telugu or Hindi translation changes the meaning, including workflow text | Medium | High | Token checks, glossary, native review, original text displayed | TBD |
+| R-07 | Telugu or Hindi translation changes the meaning, including workflow text | Medium | High | **As built:** official English text always shown and the only text validated; "beta, machine-translated" notice; native review still pending | Solo developer |
 | R-08 | Free LLM limit changes, or data terms are unsuitable | High | Medium | Provider abstraction, fallback, data policy | AI engineer |
 | R-09 | BHASHINI access is delayed or unsuitable | Medium | Low | LLM translation; browser voice | TBD |
-| R-10 | Browser voice is unavailable for Telugu | Medium | Low | Text remains primary | Frontend |
+| R-10 | Browser voice is unavailable for Telugu, or mishears in noise | Medium | Low | Mic hidden where unsupported; text goes into the box for the user to check, never auto-sent; typing always works | Frontend |
 | R-11 | Source website terms restrict the intended use | Medium | Medium | Manual acquisition, review ([D-08](../review/decision-register.md)) | TBD |
 | R-12 | **PyMuPDF AGPL obligations at SaaS stage** | Medium | Medium | Local MVP use; before SaaS, buy a licence or replace it | Tech lead |
 | R-13 | Sensitive data in local demo database or logs | Low | High | Synthetic data, no-content logs | Tech lead |
@@ -37,6 +37,10 @@ Likelihood and impact: High, Medium, Low. Scores are judgement calls.
 | R-30 | Clause segmentation fails on unusual formats, or evidence misses text in poor scans | Medium | Medium | Fallbacks, warnings, dropped findings | AI engineer |
 | R-31 | Curated judgment links wrongly describe a case's relation | Medium | High | Human review; `mentions` used when in doubt; no treatment claims | Data lead |
 | R-22 | Free hosting limits break the future deployment | Medium | Low | Addressed in [24](../infrastructure/24-deployment-guide-future.md); no action now | TBD |
+| R-32 | **Demo corpus texts were entered from memory**, not copied from the official source | Medium | High | Every provision is marked `needs_review` and shows "Text pending legal review" until checked word for word against India Code ([32 §3](32-implementation-status.md#3-not-done-yet-needed-for-submission)) | Solo developer |
+| R-33 | Keyword-only retrieval misses questions phrased in unexpected words | Medium | Medium | Plain-language search terms for each provision; declines rather than guesses; vector search planned | Solo developer |
+| R-34 | Render free tier sleeps (cold start of about 50 s) and resets the database on restart | High | Medium | Corpus reloaded at startup; the UI creates a new session automatically; warm-up message before the demo; optional uptime ping | Presenter |
+| R-35 | Voice audio is processed by the browser vendor (Google in Chrome) | Medium | Low | Disclosed in the mic tooltip; voice is optional | Frontend |
 
 ## 2. Product limitations (state these openly)
 
@@ -45,8 +49,9 @@ Likelihood and impact: High, Medium, Low. Scores are judgement calls.
 3. State laws cover only selected States at first.
 4. Case law is a small curated set, and does not track later treatment.
 5. Amendments are updated by humans and may lag.
-6. English is the committed language. Hindi and Telugu are subject to time, API availability and language-quality validation, and translations can contain errors; the official text prevails.
-7. Voice is not in the MVP.
+6. English is the fully supported language. Hindi and Telugu are **beta**: machine-translated, not yet reviewed by native speakers, and they can contain errors. The official English text is always shown and prevails.
+7. Voice is **input only**: the browser's speech recognition, in Chrome, Edge and Safari. Answers are not read aloud.
+18. The demo library covers 14 provisions. Its texts are pending verification against India Code, and anything outside it is declined.
 8. OCR can misread documents, especially in poor scans or Indic scripts.
 9. Transitional law is complex, and answers crossing old and new law are necessarily cautious.
 10. Accuracy targets are targets until measured.

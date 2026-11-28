@@ -179,6 +179,10 @@ Body `{"password":"..."}` (guests omit it). `202 {"status":"scheduled"}`; login 
 
 ### POST /chat/sessions/{id}/messages
 
+> **As built for the submission:** the request is `{"content": "...", "language": "en" | "hi" | "te"}`. The response is a single JSON object, with no SSE:
+> `{id, role, content, answer_status, created_at, citations: [{marker: "S1", label, act_title, heading, text, source_url, effective_status, validation_status, valid_from, valid_to, last_verified_at, replaced_by}], urgency, law_as_of, language}`.
+> Also built: `POST /chat/sessions` and `GET /health`. Everything else in this document is the target design. See [32](../hackathon/32-implementation-status.md).
+
 Request:
 ```json
 {"content":"నేను కొన్న ఫోన్ పాడైంది, దుకాణదారుడు రీఫండ్ ఇవ్వడం లేదు. నా హక్కులు ఏమిటి?","response_language":"te","state_code":null,"event_date":null,"document_id":null}
