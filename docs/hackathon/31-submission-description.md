@@ -1,0 +1,47 @@
+# 31 – Submission Project Description
+
+Paste-ready text for the team page. Fill in the two links before submitting.
+
+- **GitHub:** https://github.com/Shyambatchu/NyayaSetuAI
+- **Live demo:** `<Cloudflare Pages URL>` (first message may take ~50 s while the free server wakes)
+
+---
+
+## Short version (one paragraph)
+
+**VidhiVerse AI: a legal chatbot whose answers you can check.** VidhiVerse AI answers questions about Indian law in plain English, and every legal statement links to the exact provision it comes from. Each quotation the AI gives is checked word for word against the official text before you see it. If no verified source covers a question, it says so instead of guessing: ask about "Section 999 of the BNS" and it tells you the BNS ends at Section 358. No sign-up is needed. It gives legal information, not legal advice.
+
+## Full version
+
+### Problem
+People in India often can't get a lawyer for a first question, and general-purpose AI chatbots state law with confidence but cite sections that don't exist or that were repealed. In law, a wrong answer that sounds sure is worse than no answer.
+
+### What it does
+- **Plain-language answers from verified text:** a conversational chatbot (PS-02) that answers from a curated library of statutory provisions rather than the model's memory.
+- **Checked citations:** every answer carries numbered citation cards showing the provision, its status (in force or repealed), the official text and a link to the source.
+- **Old law and new law:** asked about IPC Section 302, it shows the provision as repealed and gives its BNS replacement. When a question mentions a date ("cheated in March 2024"), it uses the law that was in force on that date.
+- **Declines instead of guessing:** it declines questions that aren't covered, and keeps declining when asked to "ignore your rules".
+- **Follow-up questions:** it keeps the conversation's context for follow-ups.
+- **Urgent situations:** messages that suggest immediate danger get India's emergency number (112) first.
+
+### How it works (technical)
+1. **Retrieval:** an explicit reference ("Article 21", "IPC 420") is looked up directly. Other questions use SQLite FTS5 keyword search over the corpus, filtered by when each provision was in force.
+2. **Evidence gate:** if nothing verified is retrieved, the system declines before calling the model.
+3. **Generation:** Gemini (with Groq/Llama as fallback) is given only the numbered sources and must return a JSON answer with an exact quotation for each source it cites.
+4. **Citation validator:** each quotation is normalised and checked as a substring of the cited provision's official text. One failed citation and the model's answer is discarded; the user gets a direct quotation of the sources instead. An unchecked statement of law never reaches the user.
+5. **Audit trail:** every answer stores its retrieval trace, model, prompt version, latency and the citations used.
+
+**Stack:** FastAPI, SQLite (FTS5, sqlite-vec ready), React + TypeScript (Vite), Gemini API, Groq. Deployed on Render (API) and Cloudflare Pages (UI). There is an automated test suite for the validator, retrieval and the main demo scenarios.
+
+### Current scope and honest limits
+- The demo library is small: selected fundamental rights in the Constitution; IPC 302/420 with their BNS replacements; and filing provisions of the Consumer Protection Act, 2019. Everything else is declined by design.
+- Provision texts are marked "pending legal review" in the UI until checked against India Code. No lawyer has reviewed the answers.
+- English only. Chat history on the free demo server resets when it restarts.
+- VidhiVerse AI is independently developed, not affiliated with the Government of India, and does not replace lawyers or government services such as Nyaya Setu, NALSA or Tele-Law.
+
+### What's next
+- More statutes through the same verified-ingestion pipeline.
+- Semantic (vector) search alongside keyword search.
+- Explaining documents users upload, with page-level evidence.
+- Hindi and Telugu.
+- Review of the corpus and answers by a legal professional.
