@@ -2,7 +2,8 @@
 
 Paste-ready text for the team page. Fill in the two links before submitting.
 
-- **GitHub:** https://github.com/Shyambatchu/NyayaSetuAI
+- **GitHub (submission repository):** https://github.com/HackIndiaXYZ/ai-for-lawyers-hackathon-nyayasetu-ai
+- **Development mirror:** https://github.com/Shyambatchu/NyayaSetuAI (Render and Cloudflare deploy from either; keep them identical)
 - **Live demo:** `<Cloudflare Pages URL>` (first message may take ~50 s while the free server wakes)
 
 ---
