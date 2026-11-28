@@ -32,6 +32,12 @@ type Strings = {
   sources: string
   newChat: string
   urgentBadge: string
+  micLabel: string
+  micStopLabel: string
+  listening: string
+  micDenied: string
+  micError: string
+  voiceNote: string
 }
 
 const en: Strings = {
@@ -69,6 +75,12 @@ const en: Strings = {
   sources: 'Sources',
   newChat: 'New chat',
   urgentBadge: 'Emergency help: 112',
+  micLabel: 'Speak your question',
+  micStopLabel: 'Stop listening',
+  listening: 'Listening… speak now. Check the text before sending.',
+  micDenied: 'Microphone access is blocked. Allow it in your browser settings, or type instead.',
+  micError: 'Couldn’t hear that. Please try again, or type your question.',
+  voiceNote: 'Your browser converts speech to text (Chrome uses Google).',
 }
 
 const hi: Strings = {
@@ -106,6 +118,12 @@ const hi: Strings = {
   sources: 'स्रोत',
   newChat: 'नई बातचीत',
   urgentBadge: 'आपात सहायता: 112',
+  micLabel: 'अपना सवाल बोलें',
+  micStopLabel: 'सुनना बंद करें',
+  listening: 'सुन रहा हूँ… अब बोलें। भेजने से पहले टेक्स्ट जाँच लें।',
+  micDenied: 'माइक्रोफ़ोन की अनुमति बंद है। ब्राउज़र सेटिंग में अनुमति दें, या टाइप करें।',
+  micError: 'आवाज़ समझ नहीं आई। फिर से बोलें, या अपना सवाल टाइप करें।',
+  voiceNote: 'आपका ब्राउज़र आवाज़ को टेक्स्ट में बदलता है (Chrome में Google)।',
 }
 
 const te: Strings = {
@@ -143,6 +161,12 @@ const te: Strings = {
   sources: 'మూలాలు',
   newChat: 'కొత్త సంభాషణ',
   urgentBadge: 'అత్యవసర సహాయం: 112',
+  micLabel: 'మీ ప్రశ్నను మాట్లాడండి',
+  micStopLabel: 'వినడం ఆపు',
+  listening: 'వింటోంది… ఇప్పుడు మాట్లాడండి. పంపే ముందు టెక్స్ట్‌ను సరిచూసుకోండి.',
+  micDenied: 'మైక్రోఫోన్ అనుమతి నిలిపివేయబడింది. బ్రౌజర్ సెట్టింగ్‌లలో అనుమతించండి, లేదా టైప్ చేయండి.',
+  micError: 'మాట వినబడలేదు. మళ్లీ ప్రయత్నించండి, లేదా మీ ప్రశ్నను టైప్ చేయండి.',
+  voiceNote: 'మీ బ్రౌజర్ మాటను టెక్స్ట్‌గా మారుస్తుంది (Chromeలో Google).',
 }
 
 export const STRINGS: Record<Lang, Strings> = { en, hi, te }

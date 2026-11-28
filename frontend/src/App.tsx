@@ -3,6 +3,7 @@ import './App.css'
 import { AnswerText, CitationList, type Citation } from './components/Citations'
 import { Logo } from './components/Logo'
 import { LANGS, STRINGS, initialLang, type Lang } from './i18n'
+import { useSpeechInput } from './useSpeechInput'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api/v1'
 const APP_NAME = import.meta.env.VITE_APP_NAME ?? 'VidhiVerse AI'
@@ -55,6 +56,7 @@ export default function App() {
   const bottomRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const s = STRINGS[lang]
+  const speech = useSpeechInput(lang, setInput)
 
   useEffect(() => {
     if (sessionId) return
@@ -85,6 +87,8 @@ export default function App() {
     const trimmed = content.trim()
     if (!trimmed || !sessionId || sending) return
 
+    speech.stop()
+    speech.clearError()
     setInput('')
     setErrorKey(null)
     setSending(true)
@@ -236,6 +240,12 @@ export default function App() {
         </div>
       )}
 
+      {(speech.listening || speech.error) && (
+        <div className={speech.error ? 'voice-status voice-status-error' : 'voice-status'} aria-live="polite">
+          {speech.error ? s[speech.error] : s.listening}
+        </div>
+      )}
+
       <form
         className="composer"
         onSubmit={(event) => {
@@ -258,6 +268,28 @@ export default function App() {
           disabled={!sessionId || sending}
           rows={1}
         />
+        {speech.supported && (
+          <button
+            type="button"
+            className={speech.listening ? 'mic-button listening' : 'mic-button'}
+            onClick={() => (speech.listening ? speech.stop() : speech.start(input))}
+            disabled={!sessionId || sending}
+            aria-label={speech.listening ? s.micStopLabel : s.micLabel}
+            aria-pressed={speech.listening}
+            title={`${speech.listening ? s.micStopLabel : s.micLabel}. ${s.voiceNote}`}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" />
+              <path
+                d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
+        )}
         <button type="submit" disabled={!sessionId || sending || !input.trim()}>
           {s.send}
         </button>
