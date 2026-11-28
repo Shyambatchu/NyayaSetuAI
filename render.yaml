@@ -35,6 +35,8 @@ services:
         value: may_train
       - key: EMBEDDING_PROVIDER
         value: hash
+      - key: ENABLED_LANGUAGES
+        value: en,hi,te
       - key: STORAGE_PROVIDER
         value: local
       - key: STORAGE_PATH

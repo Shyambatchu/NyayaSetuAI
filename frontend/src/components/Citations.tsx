@@ -1,4 +1,7 @@
 import { Fragment, useState } from 'react'
+import type { STRINGS } from '../i18n'
+
+type Strings = (typeof STRINGS)['en']
 
 export type Citation = {
   marker: string
@@ -35,7 +38,7 @@ export function AnswerText({ content, messageId }: { content: string; messageId:
   )
 }
 
-function CitationCard({ citation, messageId }: { citation: Citation; messageId: string }) {
+function CitationCard({ citation, messageId, s }: { citation: Citation; messageId: string; s: Strings }) {
   const [open, setOpen] = useState(false)
   const repealed = citation.effective_status === 'repealed'
   const verified = citation.validation_status === 'verified'
@@ -44,7 +47,7 @@ function CitationCard({ citation, messageId }: { citation: Citation; messageId: 
     <li className="citation-card" id={`cite-${messageId}-${citation.marker}`}>
       <div className="citation-head">
         <span className="citation-marker">{citation.marker.slice(1)}</span>
-        <div className="citation-title">
+        <div className="citation-title" lang="en">
           <strong>{citation.label}</strong>
           {citation.heading && <span className="citation-heading">{citation.heading}</span>}
         </div>
@@ -52,41 +55,53 @@ function CitationCard({ citation, messageId }: { citation: Citation; messageId: 
 
       <div className="citation-badges">
         {repealed ? (
-          <span className="badge badge-repealed">
-            Repealed{citation.valid_to ? ` (in force until ${citation.valid_to})` : ''}
-          </span>
+          <span className="badge badge-repealed">{s.repealed(citation.valid_to)}</span>
         ) : (
-          <span className="badge badge-inforce">In force</span>
+          <span className="badge badge-inforce">{s.inForce}</span>
         )}
         {verified ? (
-          <span className="badge badge-verified">
-            Text verified{citation.last_verified_at ? ` ${citation.last_verified_at.slice(0, 10)}` : ''}
-          </span>
+          <span className="badge badge-verified">{s.verified(citation.last_verified_at?.slice(0, 10) ?? null)}</span>
         ) : (
-          <span className="badge badge-pending">Text pending legal review</span>
+          <span className="badge badge-pending">{s.pendingReview}</span>
         )}
       </div>
 
-      {citation.replaced_by && <p className="citation-replaced">Replaced by {citation.replaced_by}</p>}
+      {citation.replaced_by && (
+        <p className="citation-replaced">
+          {s.replacedBy}: <span lang="en">{citation.replaced_by}</span>
+        </p>
+      )}
 
       <button type="button" className="citation-toggle" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
-        {open ? 'Hide official text' : 'Show official text'}
+        {open ? s.hideText : s.showText}
       </button>
-      {open && <blockquote className="citation-text">{citation.text}</blockquote>}
+      {open && (
+        <blockquote className="citation-text" lang="en">
+          {citation.text}
+        </blockquote>
+      )}
 
       <a className="citation-source" href={citation.source_url} target="_blank" rel="noreferrer">
-        Official source ↗
+        {s.officialSource} ↗
       </a>
     </li>
   )
 }
 
-export function CitationList({ citations, messageId }: { citations: Citation[]; messageId: string }) {
+export function CitationList({
+  citations,
+  messageId,
+  strings,
+}: {
+  citations: Citation[]
+  messageId: string
+  strings: Strings
+}) {
   if (citations.length === 0) return null
   return (
-    <ol className="citation-list" aria-label="Sources">
+    <ol className="citation-list" aria-label={strings.sources}>
       {citations.map((c) => (
-        <CitationCard key={c.marker} citation={c} messageId={messageId} />
+        <CitationCard key={c.marker} citation={c} messageId={messageId} s={strings} />
       ))}
     </ol>
   )

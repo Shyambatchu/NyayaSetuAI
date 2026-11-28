@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
@@ -8,6 +10,7 @@ class CreateSessionResponse(BaseModel):
 
 class SendMessageRequest(BaseModel):
     content: str = Field(min_length=1, max_length=2000)
+    language: Literal["en", "hi", "te"] = "en"
 
 
 class Citation(BaseModel):
@@ -34,3 +37,4 @@ class MessageResponse(BaseModel):
     citations: list[Citation] = []
     urgency: str = "none"
     law_as_of: str | None = None
+    language: str = "en"

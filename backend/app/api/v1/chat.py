@@ -82,18 +82,19 @@ async def send_message(
     await session.execute(
         text(
             "INSERT INTO chat_messages (id, session_id, user_id, role, language, content, created_at) "
-            "VALUES (:id, :session_id, :user_id, 'user', 'en', :content, :created_at)"
+            "VALUES (:id, :session_id, :user_id, 'user', :language, :content, :created_at)"
         ),
         {
             "id": str(uuid.uuid4()),
             "session_id": session_id,
             "user_id": user_id,
             "content": body.content,
+            "language": body.language,
             "created_at": _now_iso(),
         },
     )
 
-    answer = await answer_question(session, body.content.strip(), history)
+    answer = await answer_question(session, body.content.strip(), history, body.language)
 
     citations = [
         Citation(
@@ -122,7 +123,7 @@ async def send_message(
             "(id, session_id, user_id, role, language, content, answer_status, structured_answer, "
             " urgency, law_as_of, retrieval_trace, prompt_version, llm_provider, llm_model, "
             " input_tokens, output_tokens, latency_ms, created_at) "
-            "VALUES (:id, :session_id, :user_id, 'assistant', 'en', :content, :status, :structured, "
+            "VALUES (:id, :session_id, :user_id, 'assistant', :language, :content, :status, :structured, "
             " :urgency, :law_as_of, :trace, :prompt_version, :provider, :model, "
             " :in_tok, :out_tok, :latency, :created_at)"
         ),
@@ -132,6 +133,7 @@ async def send_message(
             "user_id": user_id,
             "content": answer.content,
             "status": answer.status,
+            "language": answer.language,
             "structured": json.dumps({"citations": [c.model_dump() for c in citations]}),
             "urgency": answer.urgency,
             "law_as_of": answer.law_as_of,
@@ -177,4 +179,5 @@ async def send_message(
         citations=citations,
         urgency=answer.urgency,
         law_as_of=answer.law_as_of,
+        language=answer.language,
     )

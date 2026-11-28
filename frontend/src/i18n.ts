@@ -1,0 +1,155 @@
+export type Lang = 'en' | 'hi' | 'te'
+
+export const LANGS: { code: Lang; label: string; htmlLang: string }[] = [
+  { code: 'en', label: 'English', htmlLang: 'en' },
+  { code: 'hi', label: 'हिंदी', htmlLang: 'hi' },
+  { code: 'te', label: 'తెలుగు', htmlLang: 'te' },
+]
+
+type Strings = {
+  heroTitle: string
+  heroSubtitle: string
+  trust: [string, string][]
+  tryAsking: string
+  starters: string[]
+  placeholder: string
+  send: string
+  disclaimer: string
+  notAffiliated: string
+  betaNote: string
+  declined: string
+  thinking: string
+  serverDown: string
+  sendFailed: string
+  inForce: string
+  repealed: (until: string | null) => string
+  verified: (date: string | null) => string
+  pendingReview: string
+  replacedBy: string
+  showText: string
+  hideText: string
+  officialSource: string
+  sources: string
+  newChat: string
+  urgentBadge: string
+}
+
+const en: Strings = {
+  heroTitle: 'Know your rights, in plain language',
+  heroSubtitle: 'Ask a legal question in English, Hindi or Telugu. Every answer shows the exact law it comes from.',
+  trust: [
+    ['📜', 'Answers only from official legal text'],
+    ['✅', 'Every quote checked against the source'],
+    ['🛑', 'Says so when it doesn’t know'],
+  ],
+  tryAsking: 'Try asking',
+  starters: [
+    'What does Article 21 of the Constitution protect?',
+    'The phone I bought is defective and the shop won’t refund me. What can I do?',
+    'What replaced IPC Section 302 in the BNS?',
+    'What are my rights if the police arrest me?',
+  ],
+  placeholder: 'Ask about your rights, a notice, or a law…',
+  send: 'Send',
+  disclaimer: 'Information, not legal advice. Answers are not reviewed by a lawyer.',
+  notAffiliated: 'Independent project. Not affiliated with the Government of India.',
+  betaNote: '',
+  declined: 'Not in verified library, so no answer given',
+  thinking: 'Checking the law…',
+  serverDown: 'Could not reach the server. It may be waking up. Please reload in a minute.',
+  sendFailed: 'The message could not be sent. Please try again.',
+  inForce: 'In force',
+  repealed: (until) => `Repealed${until ? ` (in force until ${until})` : ''}`,
+  verified: (date) => `Text verified${date ? ` ${date}` : ''}`,
+  pendingReview: 'Text pending legal review',
+  replacedBy: 'Replaced by',
+  showText: 'Show official text',
+  hideText: 'Hide official text',
+  officialSource: 'Official source',
+  sources: 'Sources',
+  newChat: 'New chat',
+  urgentBadge: 'Emergency help: 112',
+}
+
+const hi: Strings = {
+  heroTitle: 'अपने अधिकार जानें, आसान भाषा में',
+  heroSubtitle: 'हिंदी, अंग्रेज़ी या तेलुगु में कानूनी सवाल पूछें। हर जवाब के साथ वह असली कानून दिखता है जिससे वह आया है।',
+  trust: [
+    ['📜', 'जवाब सिर्फ़ आधिकारिक कानूनी पाठ से'],
+    ['✅', 'हर उद्धरण स्रोत से मिलाकर जाँचा जाता है'],
+    ['🛑', 'पता न हो तो साफ़ बताता है'],
+  ],
+  tryAsking: 'ये पूछकर देखें',
+  starters: [
+    'संविधान का अनुच्छेद 21 क्या सुरक्षा देता है?',
+    'मेरा खरीदा हुआ फ़ोन खराब है और दुकानदार रिफंड नहीं दे रहा। मैं क्या करूँ?',
+    'IPC की धारा 302 की जगह BNS में क्या आया?',
+    'पुलिस गिरफ्तार करे तो मेरे क्या अधिकार हैं?',
+  ],
+  placeholder: 'अपने अधिकार, किसी नोटिस या कानून के बारे में पूछें…',
+  send: 'भेजें',
+  disclaimer: 'यह जानकारी है, कानूनी सलाह नहीं। जवाबों की समीक्षा वकील ने नहीं की है।',
+  notAffiliated: 'स्वतंत्र परियोजना। भारत सरकार से संबद्ध नहीं।',
+  betaNote: 'बीटा: हिंदी अनुवाद मशीन द्वारा तैयार है। आधिकारिक कानूनी पाठ अंग्रेज़ी में दिखाया जाता है।',
+  declined: 'सत्यापित लाइब्रेरी में नहीं मिला, इसलिए जवाब नहीं दिया',
+  thinking: 'कानून जाँचा जा रहा है…',
+  serverDown: 'सर्वर से संपर्क नहीं हो पाया। वह शुरू हो रहा होगा। एक मिनट बाद पेज फिर से खोलें।',
+  sendFailed: 'संदेश नहीं भेजा जा सका। कृपया फिर से कोशिश करें।',
+  inForce: 'लागू',
+  repealed: (until) => `निरस्त${until ? ` (${until} तक लागू)` : ''}`,
+  verified: (date) => `पाठ सत्यापित${date ? ` ${date}` : ''}`,
+  pendingReview: 'पाठ की कानूनी समीक्षा बाकी',
+  replacedBy: 'इसकी जगह',
+  showText: 'आधिकारिक पाठ देखें (अंग्रेज़ी)',
+  hideText: 'आधिकारिक पाठ छिपाएँ',
+  officialSource: 'आधिकारिक स्रोत',
+  sources: 'स्रोत',
+  newChat: 'नई बातचीत',
+  urgentBadge: 'आपात सहायता: 112',
+}
+
+const te: Strings = {
+  heroTitle: 'మీ హక్కులను సులభమైన భాషలో తెలుసుకోండి',
+  heroSubtitle: 'తెలుగు, హిందీ లేదా ఆంగ్లంలో న్యాయ ప్రశ్న అడగండి. ప్రతి సమాధానం అది ఏ చట్టం నుండి వచ్చిందో చూపిస్తుంది.',
+  trust: [
+    ['📜', 'సమాధానాలు అధికారిక చట్ట పాఠం నుండే'],
+    ['✅', 'ప్రతి ఉల్లేఖనం మూలంతో సరిచూడబడుతుంది'],
+    ['🛑', 'తెలియకపోతే స్పష్టంగా చెబుతుంది'],
+  ],
+  tryAsking: 'ఇలా అడిగి చూడండి',
+  starters: [
+    'రాజ్యాంగంలోని ఆర్టికల్ 21 దేనిని రక్షిస్తుంది?',
+    'నేను కొన్న ఫోన్ పాడైంది, దుకాణదారుడు రీఫండ్ ఇవ్వడం లేదు. నేను ఏమి చేయాలి?',
+    'IPC సెక్షన్ 302 స్థానంలో BNS లో ఏమి వచ్చింది?',
+    'పోలీసులు అరెస్టు చేస్తే నా హక్కులు ఏమిటి?',
+  ],
+  placeholder: 'మీ హక్కులు, నోటీసు లేదా చట్టం గురించి అడగండి…',
+  send: 'పంపండి',
+  disclaimer: 'ఇది సమాచారం మాత్రమే, న్యాయ సలహా కాదు. సమాధానాలను న్యాయవాది సమీక్షించలేదు.',
+  notAffiliated: 'స్వతంత్ర ప్రాజెక్ట్. భారత ప్రభుత్వంతో సంబంధం లేదు.',
+  betaNote: 'బీటా: తెలుగు అనువాదం యంత్రం ద్వారా తయారైంది. అధికారిక చట్ట పాఠం ఆంగ్లంలో చూపబడుతుంది.',
+  declined: 'ధృవీకరించిన గ్రంథాలయంలో లేదు, కాబట్టి సమాధానం ఇవ్వలేదు',
+  thinking: 'చట్టాన్ని పరిశీలిస్తోంది…',
+  serverDown: 'సర్వర్‌ను చేరుకోలేకపోయాం. అది ప్రారంభమవుతూ ఉండవచ్చు. ఒక నిమిషం తర్వాత పేజీని మళ్లీ తెరవండి.',
+  sendFailed: 'సందేశం పంపడం సాధ్యం కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.',
+  inForce: 'అమలులో ఉంది',
+  repealed: (until) => `రద్దు చేయబడింది${until ? ` (${until} వరకు అమలులో)` : ''}`,
+  verified: (date) => `పాఠం ధృవీకరించబడింది${date ? ` ${date}` : ''}`,
+  pendingReview: 'పాఠం న్యాయ సమీక్ష పెండింగ్‌లో ఉంది',
+  replacedBy: 'దీని స్థానంలో',
+  showText: 'అధికారిక పాఠం చూపించు (ఆంగ్లం)',
+  hideText: 'అధికారిక పాఠం దాచు',
+  officialSource: 'అధికారిక మూలం',
+  sources: 'మూలాలు',
+  newChat: 'కొత్త సంభాషణ',
+  urgentBadge: 'అత్యవసర సహాయం: 112',
+}
+
+export const STRINGS: Record<Lang, Strings> = { en, hi, te }
+
+export function initialLang(): Lang {
+  const saved = localStorage.getItem('vidhiverse_lang')
+  if (saved === 'en' || saved === 'hi' || saved === 'te') return saved
+  const browser = navigator.language.slice(0, 2)
+  return browser === 'hi' || browser === 'te' ? browser : 'en'
+}

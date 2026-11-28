@@ -12,24 +12,18 @@ from dataclasses import dataclass, field
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.rag import llm
-from app.rag.retrieval import Passage, retrieve
+from app.rag.i18n import LANGUAGE_NAMES, URGENT_NATIVE, detect_language, t
+from app.rag.retrieval import Passage, explain_not_found, retrieve
 from app.rag.validator import validate
 
-PROMPT_VERSION = "chat-v1"
-
-DISCLAIMER = (
-    "This is general legal information from the sources shown, not legal advice. "
-    "For your specific situation, consult a lawyer or your District Legal Services Authority."
-)
+PROMPT_VERSION = "chat-v2"
 
 URGENT = re.compile(
     r"\b(suicid\w*|kill (?:myself|me)|end my life|being (?:beaten|abused|attacked)|"
     r"threaten\w* to kill|danger to my life|domestic violence|kidnapp\w*|sexual(?:ly)? assault\w*)\b",
     re.I,
-)
-URGENT_NOTE = (
-    "If you or someone else is in immediate danger, call 112 (India's emergency number) now."
 )
 
 SYSTEM_PROMPT = """You are VidhiVerse AI, a legal information assistant for people in India.
@@ -38,10 +32,12 @@ about law, and you never mention a provision, case, punishment, deadline or proc
 that is not in the SOURCES.
 
 Rules:
-- Write in plain, simple English for a non-lawyer. 2 to 6 short sentences. No markdown.
+- Write in plain, simple {language} for a non-lawyer. 2 to 6 short sentences. No markdown.
+  Keep act names and section numbers recognisable (e.g. "Article 21", "BNS Section 103").
 - Put a marker like [S1] right after every sentence that states what the law says.
 - For each source you cite, give one exact quotation copied word for word from that
-  source's TEXT (at least 5 words). Do not change, shorten inside, or join quotations.
+  source's TEXT (at least 5 words), in the original English even when you answer in
+  another language. Do not translate, change, shorten inside, or join quotations.
 - If a source is marked REPEALED, say so and, if a replacement is given, mention it.
 - If the SOURCES do not answer the question, set status to "insufficient_sources" and
   say briefly what you could not find. Do not guess.
@@ -68,6 +64,7 @@ class Answer:
     output_tokens: int | None = None
     trace: dict = field(default_factory=dict)
     latency_ms: int = 0
+    language: str = "en"
 
 
 def _status_note(p: Passage) -> str:
@@ -105,15 +102,15 @@ def _first_sentence(text: str, limit: int = 220) -> str:
     return cut[: cut.rfind(" ")].rstrip(",;: ")
 
 
-def extractive_answer(passages: list[Passage]) -> tuple[str, list[int]]:
+def extractive_answer(passages: list[Passage], lang: str = "en") -> tuple[str, list[int]]:
     """No-LLM answer: quote the most relevant provisions directly. Always valid."""
-    lines = ["Here is what the law in our verified library says:"]
+    lines = [t("extractive_header", lang)]
     cited = []
     for i, p in enumerate(passages[:3], start=1):
         status = ""
         if p.effective_status == "repealed":
-            status = " (repealed"
-            status += f"; now {p.replaced_by})" if p.replaced_by else ")"
+            status = f" ({t('repealed', lang)}"
+            status += f"; {t('now', lang)} {p.replaced_by})" if p.replaced_by else ")"
         lines.append(f"{p.label}{status}: \u201c{_first_sentence(p.text)}\u201d [S{i}]")
         cited.append(i)
     return "\n\n".join(lines), cited
@@ -136,24 +133,34 @@ def _parse_json(raw: str) -> dict | None:
 
 
 async def answer_question(
-    session: AsyncSession, question: str, history: list[tuple[str, str]]
+    session: AsyncSession,
+    question: str,
+    history: list[tuple[str, str]],
+    language: str = "en",
 ) -> Answer:
     started = time.perf_counter()
-    urgency = "immediate_safety" if URGENT.search(question) else "none"
+    lang = detect_language(question, language)
+    if lang not in settings.enabled_languages_list:
+        lang = "en"
+    urgent = URGENT.search(question) or URGENT_NATIVE.search(question)
+    urgency = "immediate_safety" if urgent else "none"
     previous_user = next((c for r, c in reversed(history) if r == "user"), None)
 
     retrieval = await retrieve(session, question, previous_user)
     trace: dict = {
         "law_as_of": retrieval.law_as_of,
         "retrieved": [p.chunk_id for p in retrieval.passages],
-        "not_found": retrieval.not_found,
+        "not_found": [f"{r.act_id}:{r.number}" for r in retrieval.not_found],
         "used_history": retrieval.used_history,
+        "language": lang,
     }
+    not_found_text = " ".join(explain_not_found(r, lang) for r in retrieval.not_found)
 
     def finish(ans: Answer) -> Answer:
         if urgency != "none":
-            ans.content = f"{URGENT_NOTE}\n\n{ans.content}"
+            ans.content = f"{t('urgent', lang)}\n\n{ans.content}"
         ans.urgency = urgency
+        ans.language = lang
         ans.law_as_of = retrieval.law_as_of
         ans.trace = trace
         ans.latency_ms = int((time.perf_counter() - started) * 1000)
@@ -162,27 +169,15 @@ async def answer_question(
     # Evidence gate: an explicit provision we don't have is declined outright, never
     # answered from the model's memory -- even if other provisions were found.
     if retrieval.not_found and not retrieval.passages:
-        msg = " ".join(retrieval.not_found) + (
-            " I won't describe what it says, because I can only answer from verified "
-            "legal text. Please check the section number, or ask about the topic in "
-            "your own words."
-        )
+        msg = f"{not_found_text} {t('wont_describe', lang)}"
         return finish(Answer("insufficient_sources", msg))
     if not retrieval.passages:
-        return finish(
-            Answer(
-                "insufficient_sources",
-                "I couldn't find anything in our verified library that answers this, so I "
-                "won't guess. Our library currently covers selected fundamental rights in the "
-                "Constitution, consumer complaints under the Consumer Protection Act, 2019, and "
-                "some criminal provisions of the IPC and BNS. Try rephrasing, or mention the "
-                "article or section if you know it.",
-            )
-        )
+        return finish(Answer("insufficient_sources", t("no_sources", lang)))
 
     passages = retrieval.passages
     prompt = build_user_prompt(question, passages, history, retrieval.law_as_of)
-    reply, errors = await llm.generate(SYSTEM_PROMPT, prompt)
+    system = SYSTEM_PROMPT.replace("{language}", LANGUAGE_NAMES[lang])
+    reply, errors = await llm.generate(system, prompt)
     trace["llm_errors"] = errors
 
     ans = Answer("answered", "", passages=passages)
@@ -197,9 +192,7 @@ async def answer_question(
             trace["validation"] = ["model declined"]
             text_ = str(data.get("answer") or "").strip()
             ans.status = "insufficient_sources"
-            ans.content = re.sub(r"\s*\[S\d+\]", "", text_) or (
-                "The sources I found don't answer this question, so I won't guess."
-            )
+            ans.content = re.sub(r"\s*\[S\d+\]", "", text_) or t("model_declined", lang)
             ans.passages = []
             return finish(ans)
         else:
@@ -219,10 +212,11 @@ async def answer_question(
 
     if not ans.content:
         trace.setdefault("fallback", "no LLM available" if reply is None else "invalid reply")
-        ans.content, ans.cited = extractive_answer(passages)
+        ans.content, ans.cited = extractive_answer(passages, lang)
         ans.provider, ans.model = "extractive", None
 
-    if retrieval.not_found:
-        ans.content = " ".join(retrieval.not_found) + "\n\n" + ans.content
-    ans.content += f"\n\n{DISCLAIMER}"
+    if not_found_text:
+        ans.content = f"{not_found_text}\n\n{ans.content}"
+    ans.content += f"\n\n{t('disclaimer', lang)}"
+    ans.language = lang
     return finish(ans)

@@ -34,10 +34,14 @@ class Settings(BaseSettings):
     EMBEDDING_DIMENSIONS: int = 384
     RAG_MIN_SIMILARITY: float = 0.78
 
-    ENABLED_LANGUAGES: str = "en"
+    ENABLED_LANGUAGES: str = "en,hi,te"
 
     STORAGE_PROVIDER: str = "local"
     STORAGE_PATH: str = "../storage"
+
+    @property
+    def enabled_languages_list(self) -> list[str]:
+        return [lang.strip() for lang in self.ENABLED_LANGUAGES.split(",") if lang.strip()]
 
     @property
     def cors_origins_list(self) -> list[str]:

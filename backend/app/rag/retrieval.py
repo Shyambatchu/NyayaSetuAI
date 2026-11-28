@@ -14,6 +14,7 @@ in the schema for when embeddings are added.
 
 import json
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -21,7 +22,11 @@ from pathlib import Path
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-CORPUS_FILE = Path(__file__).resolve().parents[3] / "database" / "seeds" / "corpus.json"
+from app.rag.i18n import t, unit_name
+
+SEEDS_DIR = Path(__file__).resolve().parents[3] / "database" / "seeds"
+CORPUS_FILE = SEEDS_DIR / "corpus.json"
+I18N_FILE = SEEDS_DIR / "corpus_i18n.json"
 
 STOPWORDS = set(
     """a an the and or but if of to in on at by for with from as is are was were be been being
@@ -101,7 +106,7 @@ class Passage:
 @dataclass
 class RetrievalResult:
     passages: list[Passage] = field(default_factory=list)
-    not_found: list[str] = field(default_factory=list)  # human-readable explanations
+    not_found: list[Reference] = field(default_factory=list)
     law_as_of: str = ""
     used_history: bool = False
 
@@ -115,6 +120,18 @@ def load_acts() -> dict[str, Act]:
 
 
 ACTS = load_acts()
+I18N = json.loads(I18N_FILE.read_text(encoding="utf-8"))
+
+
+def normalize_native(question: str) -> str:
+    """Turn Hindi/Telugu words for Article/Section and act names into the English
+    forms the reference patterns understand ("IPC की धारा 302" -> "ipc की section 302")."""
+    q = question
+    for native, english in sorted(
+        {**I18N["act_aliases"], **I18N["unit_words"]}.items(), key=lambda kv: -len(kv[0])
+    ):
+        q = q.replace(native, f" {english} ")
+    return q
 
 
 def _alias_pattern() -> str:
@@ -161,6 +178,15 @@ def parse_references(question: str) -> list[Reference]:
         add(_act_for_alias(m.group(2)), m.group(1), m.group(0))
     for m in _ARTICLE.finditer(q):
         add("act-coi", m.group(1), m.group(0))
+
+    # Looser fallback for other word orders ("ipc ki section 302"): one act named,
+    # section numbers anywhere in the question.
+    if not refs:
+        acts = {_act_for_alias(m.group(1)) for m in re.finditer(rf"\b({_ALIAS})\b", q)}
+        if len(acts) == 1:
+            act_id = acts.pop()
+            for m in re.finditer(rf"\b(?:section|sec\.?)\s*{_NUM}\b", q):
+                add(act_id, m.group(1), m.group(0))
     return refs
 
 
@@ -260,13 +286,54 @@ async def replacement_for(session: AsyncSession, section_id: str) -> list[Passag
     return [_to_passage(r) for r in rows]
 
 
-def explain_not_found(ref: Reference) -> str:
+def explain_not_found(ref: Reference, lang: str = "en") -> str:
     act = ACTS[ref.act_id]
-    base = f"I could not find {act.unit} {ref.number} of the {act.short_title} in our verified library."
+    unit = unit_name(act.unit, lang)
+    base = t("not_found", lang, unit=unit, number=ref.number, act=act.short_title)
     digits = re.match(r"\d+", ref.number)
     if digits and int(digits.group()) > act.max_unit:
-        base += f" The {act.short_title} as enacted ends at {act.unit} {act.max_unit}."
+        base += " " + t("ends_at", lang, act=act.short_title, unit=unit, max=act.max_unit)
     return base
+
+
+def native_matches(question: str) -> list[str]:
+    """Section ids whose Hindi/Telugu search terms appear in the question, best first."""
+    # Nukta (U+093C) is typed both precomposed and separately; ignore it on both sides.
+    nukta = chr(0x093C)
+    question = unicodedata.normalize("NFD", question).replace(nukta, "")
+    scores: dict[str, int] = {}
+    for section_id, langs in I18N["sections"].items():
+        hits = sum(
+            1
+            for terms in langs.values()
+            for term in terms
+            if unicodedata.normalize("NFD", term).replace(nukta, "") in question
+        )
+        if hits:
+            scores[section_id] = hits
+    return sorted(scores, key=lambda sid: -scores[sid])
+
+
+async def native_search(
+    session: AsyncSession, question: str, law_as_of: str, limit: int = 3
+) -> list[Passage]:
+    ids = native_matches(question)
+    if not ids:
+        return []
+    params = {f"id{i}": sid for i, sid in enumerate(ids)}
+    rows = (
+        await session.execute(
+            text(
+                _PASSAGE_SQL
+                + f" WHERE s.id IN ({', '.join(':' + k for k in params)})"
+                f" AND c.validation_status IN {USABLE_STATUSES}"
+                " AND c.valid_from <= :asof AND (c.valid_to IS NULL OR c.valid_to >= :asof)"
+            ),
+            {**params, "asof": law_as_of},
+        )
+    ).all()
+    found = {p.section_id: p for p in (_to_passage(r) for r in rows)}
+    return [found[sid] for sid in ids if sid in found][:limit]
 
 
 async def keyword_search(
@@ -294,17 +361,18 @@ async def retrieve(
     session: AsyncSession, question: str, previous_question: str | None = None
 ) -> RetrievalResult:
     result = RetrievalResult(law_as_of=parse_law_as_of(question))
-    refs = parse_references(question)
+    refs = parse_references(normalize_native(question))
 
     for ref in refs:
         found = await lookup_reference(session, ref)
         if found:
             result.passages.extend(found)
         else:
-            result.not_found.append(explain_not_found(ref))
+            result.not_found.append(ref)
 
     if not refs:
-        result.passages = await keyword_search(session, question, result.law_as_of)
+        result.passages = await native_search(session, question, result.law_as_of)
+        result.passages += await keyword_search(session, question, result.law_as_of)
         # Follow-up with nothing searchable of its own ("what if I post it online?",
         # "tell me anyway"): fall back to the previous question's context.
         if not result.passages and previous_question:
