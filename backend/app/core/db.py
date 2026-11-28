@@ -21,6 +21,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from database.schema.apply_schema import apply_schema  # noqa: E402
+from database.seeds.load_corpus import load_corpus  # noqa: E402
 
 engine = create_async_engine(settings.DATABASE_URL, future=True)
 SessionLocal = async_sessionmaker(engine, expire_on_commit=False)
@@ -48,6 +49,7 @@ async def ensure_schema() -> None:
     db_path = _db_path_from_url(settings.DATABASE_URL).resolve()
     if not db_path.exists():
         apply_schema(db_path)
+    load_corpus(db_path)
 
 
 async def get_session() -> AsyncGenerator[AsyncSession, None]:

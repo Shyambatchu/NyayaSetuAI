@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import './App.css'
+import { AnswerText, CitationList, type Citation } from './components/Citations'
 import { Logo } from './components/Logo'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api/v1'
@@ -18,6 +19,7 @@ type Message = {
   role: 'user' | 'assistant'
   content: string
   answerStatus?: string | null
+  citations?: Citation[]
 }
 
 async function createSession(): Promise<string> {
@@ -27,12 +29,15 @@ async function createSession(): Promise<string> {
   return data.session_id as string
 }
 
+class SessionExpiredError extends Error {}
+
 async function sendMessage(sessionId: string, content: string) {
   const response = await fetch(`${API_BASE_URL}/chat/sessions/${sessionId}/messages`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ content }),
   })
+  if (response.status === 404) throw new SessionExpiredError()
   if (!response.ok) throw new Error('failed to send message')
   return response.json()
 }
@@ -57,7 +62,7 @@ export default function App() {
         localStorage.setItem(SESSION_STORAGE_KEY, id)
         setSessionId(id)
       })
-      .catch(() => setError('Could not reach the server. Is the backend running?'))
+      .catch(() => setError('Could not reach the server. It may be waking up. Please reload in a minute.'))
   }, [])
 
   useEffect(() => {
@@ -83,10 +88,26 @@ export default function App() {
     setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: 'user', content: trimmed }])
 
     try {
-      const reply = await sendMessage(sessionId, trimmed)
+      let reply
+      try {
+        reply = await sendMessage(sessionId, trimmed)
+      } catch (err) {
+        // The demo server's database resets on restart, so a stored session can vanish.
+        if (!(err instanceof SessionExpiredError)) throw err
+        const freshId = await createSession()
+        localStorage.setItem(SESSION_STORAGE_KEY, freshId)
+        setSessionId(freshId)
+        reply = await sendMessage(freshId, trimmed)
+      }
       setMessages((prev) => [
         ...prev,
-        { id: reply.id, role: 'assistant', content: reply.content, answerStatus: reply.answer_status },
+        {
+          id: reply.id,
+          role: 'assistant',
+          content: reply.content,
+          answerStatus: reply.answer_status,
+          citations: reply.citations ?? [],
+        },
       ])
     } catch {
       setError('The message could not be sent. Please try again.')
@@ -118,10 +139,17 @@ export default function App() {
 
         {messages.map((message) => (
           <div key={message.id} className={`message message-${message.role}`}>
-            <div className="message-bubble">{message.content}</div>
-            {message.answerStatus && message.answerStatus !== 'answered' && (
-              <div className="message-status">{message.answerStatus.replaceAll('_', ' ')}</div>
+            <div className="message-bubble">
+              {message.role === 'assistant' ? (
+                <AnswerText content={message.content} messageId={message.id} />
+              ) : (
+                message.content
+              )}
+            </div>
+            {message.answerStatus === 'insufficient_sources' && (
+              <div className="message-status">Not in verified library, so no answer given</div>
             )}
+            {message.citations && <CitationList citations={message.citations} messageId={message.id} />}
           </div>
         ))}
 

@@ -258,3 +258,143 @@
     max-width: 92%;
   }
 }
+
+/* Citations */
+.cite-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  margin: 0 2px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--navy);
+  color: var(--ivory);
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  vertical-align: super;
+  line-height: 1;
+}
+
+.citation-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.citation-card {
+  background: var(--paper);
+  border: 1px solid rgba(16, 39, 68, 0.12);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font-size: 13px;
+  scroll-margin-top: 16px;
+}
+
+.citation-card:target {
+  border-color: var(--gold);
+  box-shadow: var(--shadow);
+}
+
+.citation-head {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.citation-marker {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--navy);
+  color: var(--ivory);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.citation-title {
+  display: flex;
+  flex-direction: column;
+  color: var(--navy);
+}
+
+.citation-heading {
+  color: var(--text-muted);
+}
+
+.citation-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0 28px;
+}
+
+.badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.badge-inforce {
+  background: #e7f3ec;
+  color: #1d6b3f;
+}
+
+.badge-repealed {
+  background: #fbeaea;
+  color: #9b2c2c;
+}
+
+.badge-verified {
+  background: #e8eef7;
+  color: var(--navy);
+}
+
+.badge-pending {
+  background: #fdf4e3;
+  color: #8a5a00;
+}
+
+.citation-replaced {
+  margin: 6px 0 0 28px;
+  color: #9b2c2c;
+}
+
+.citation-toggle {
+  margin: 8px 0 0 28px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--navy);
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.citation-text {
+  margin: 8px 0 0 28px;
+  padding: 8px 10px;
+  border-left: 2px solid rgba(16, 39, 68, 0.2);
+  background: var(--ivory);
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+.citation-source {
+  display: inline-block;
+  margin: 8px 0 0 28px;
+  color: var(--navy);
+  font-size: 12px;
+}

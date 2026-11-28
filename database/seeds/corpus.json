@@ -1,0 +1,284 @@
+{
+  "_readme": "Demo corpus for the hackathon submission. Every section is 'needs_review' until a human has compared text_original word-for-word with the official source at source_url and set validation_status to 'verified' and last_verified_at to that date. Loaded at backend startup by database/seeds/load_corpus.py (idempotent upsert by id).",
+  "sources": [
+    {
+      "id": "src-coi",
+      "title": "The Constitution of India",
+      "publisher": "Legislative Department, Ministry of Law and Justice",
+      "source_type": "constitution",
+      "jurisdiction_level": "national",
+      "source_url": "https://legislative.gov.in/constitution-of-india/",
+      "validation_status": "needs_review"
+    },
+    {
+      "id": "src-ipc",
+      "title": "The Indian Penal Code, 1860",
+      "publisher": "India Code, Ministry of Law and Justice",
+      "source_type": "central_act",
+      "jurisdiction_level": "central",
+      "source_url": "https://www.indiacode.nic.in/",
+      "validation_status": "needs_review"
+    },
+    {
+      "id": "src-bns",
+      "title": "The Bharatiya Nyaya Sanhita, 2023",
+      "publisher": "India Code, Ministry of Law and Justice",
+      "source_type": "central_act",
+      "jurisdiction_level": "central",
+      "source_url": "https://www.indiacode.nic.in/",
+      "validation_status": "needs_review"
+    },
+    {
+      "id": "src-cpa",
+      "title": "The Consumer Protection Act, 2019",
+      "publisher": "India Code, Ministry of Law and Justice",
+      "source_type": "central_act",
+      "jurisdiction_level": "central",
+      "source_url": "https://www.indiacode.nic.in/",
+      "validation_status": "needs_review"
+    }
+  ],
+  "acts": [
+    {
+      "id": "act-coi",
+      "act_key": "coi",
+      "short_title": "Constitution of India",
+      "year": 1950,
+      "source_type": "constitution",
+      "jurisdiction_level": "national",
+      "commencement_date": "1950-01-26",
+      "effective_status": "in_force",
+      "source_id": "src-coi",
+      "unit": "Article",
+      "max_unit": 395,
+      "aliases": ["constitution", "constitution of india", "coi"]
+    },
+    {
+      "id": "act-ipc",
+      "act_key": "ipc",
+      "short_title": "Indian Penal Code, 1860",
+      "year": 1860,
+      "source_type": "central_act",
+      "jurisdiction_level": "central",
+      "commencement_date": "1862-01-01",
+      "effective_status": "repealed",
+      "repealed_by": "act-bns",
+      "repealed_on": "2024-07-01",
+      "source_id": "src-ipc",
+      "unit": "Section",
+      "max_unit": 511,
+      "aliases": ["ipc", "indian penal code"]
+    },
+    {
+      "id": "act-bns",
+      "act_key": "bns",
+      "short_title": "Bharatiya Nyaya Sanhita, 2023",
+      "year": 2023,
+      "source_type": "central_act",
+      "jurisdiction_level": "central",
+      "commencement_date": "2024-07-01",
+      "effective_status": "in_force",
+      "source_id": "src-bns",
+      "unit": "Section",
+      "max_unit": 358,
+      "aliases": ["bns", "bharatiya nyaya sanhita", "nyaya sanhita"]
+    },
+    {
+      "id": "act-cpa",
+      "act_key": "cpa2019",
+      "short_title": "Consumer Protection Act, 2019",
+      "year": 2019,
+      "source_type": "central_act",
+      "jurisdiction_level": "central",
+      "commencement_date": "2020-07-20",
+      "effective_status": "in_force",
+      "source_id": "src-cpa",
+      "unit": "Section",
+      "max_unit": 107,
+      "aliases": ["consumer protection act", "cpa"]
+    }
+  ],
+  "sections": [
+    {
+      "id": "sec-coi-14",
+      "act_id": "act-coi",
+      "number": "14",
+      "sort_key": 14,
+      "heading": "Equality before law",
+      "valid_from": "1950-01-26",
+      "effective_status": "in_force",
+      "keywords": "equality equal discrimination discriminate treated fairly same",
+      "text": "The State shall not deny to any person equality before the law or the equal protection of the laws within the territory of India."
+    },
+    {
+      "id": "sec-coi-19-1",
+      "act_id": "act-coi",
+      "number": "19",
+      "subsection": "(1)",
+      "sort_key": 19,
+      "heading": "Protection of certain rights regarding freedom of speech, etc.",
+      "valid_from": "1950-01-26",
+      "effective_status": "in_force",
+      "keywords": "speech expression opinion opinions express freely speak say protest assemble association union move travel reside settle profession occupation trade business job",
+      "text": "(1) All citizens shall have the right— (a) to freedom of speech and expression; (b) to assemble peaceably and without arms; (c) to form associations or unions or co-operative societies; (d) to move freely throughout the territory of India; (e) to reside and settle in any part of the territory of India; and (f) * * * * * (g) to practise any profession, or to carry on any occupation, trade or business."
+    },
+    {
+      "id": "sec-coi-19-2",
+      "act_id": "act-coi",
+      "number": "19",
+      "subsection": "(2)",
+      "sort_key": 19,
+      "heading": "Reasonable restrictions on freedom of speech and expression",
+      "valid_from": "1950-01-26",
+      "effective_status": "in_force",
+      "keywords": "speech expression opinion restriction restrictions limit limits defamation public order criticise criticism online post",
+      "text": "(2) Nothing in sub-clause (a) of clause (1) shall affect the operation of any existing law, or prevent the State from making any law, in so far as such law imposes reasonable restrictions on the exercise of the right conferred by the said sub-clause in the interests of the sovereignty and integrity of India, the security of the State, friendly relations with foreign States, public order, decency or morality, or in relation to contempt of court, defamation or incitement to an offence."
+    },
+    {
+      "id": "sec-coi-21",
+      "act_id": "act-coi",
+      "number": "21",
+      "sort_key": 21,
+      "heading": "Protection of life and personal liberty",
+      "valid_from": "1950-01-26",
+      "effective_status": "in_force",
+      "keywords": "life liberty personal freedom privacy dignity detained deprived",
+      "text": "No person shall be deprived of his life or personal liberty except according to procedure established by law."
+    },
+    {
+      "id": "sec-coi-21a",
+      "act_id": "act-coi",
+      "number": "21A",
+      "sort_key": 21,
+      "heading": "Right to education",
+      "valid_from": "2010-04-01",
+      "effective_status": "in_force",
+      "keywords": "education school child children free compulsory study",
+      "text": "The State shall provide free and compulsory education to all children of the age of six to fourteen years in such manner as the State may, by law, determine."
+    },
+    {
+      "id": "sec-coi-22",
+      "act_id": "act-coi",
+      "number": "22",
+      "subsection": "(1)-(2)",
+      "sort_key": 22,
+      "heading": "Protection against arrest and detention in certain cases",
+      "valid_from": "1950-01-26",
+      "effective_status": "in_force",
+      "keywords": "arrest arrested police custody detained detention lawyer advocate magistrate hours grounds",
+      "text": "(1) No person who is arrested shall be detained in custody without being informed, as soon as may be, of the grounds for such arrest nor shall he be denied the right to consult, and to be defended by, a legal practitioner of his choice. (2) Every person who is arrested and detained in custody shall be produced before the nearest magistrate within a period of twenty-four hours of such arrest excluding the time necessary for the journey from the place of arrest to the court of the magistrate and no such person shall be detained in custody beyond the said period without the authority of a magistrate."
+    },
+    {
+      "id": "sec-coi-32-1",
+      "act_id": "act-coi",
+      "number": "32",
+      "subsection": "(1)",
+      "sort_key": 32,
+      "heading": "Remedies for enforcement of rights conferred by this Part",
+      "valid_from": "1950-01-26",
+      "effective_status": "in_force",
+      "keywords": "remedy remedies supreme court enforce enforcement fundamental rights violated writ",
+      "text": "(1) The right to move the Supreme Court by appropriate proceedings for the enforcement of the rights conferred by this Part is guaranteed."
+    },
+    {
+      "id": "sec-ipc-302",
+      "act_id": "act-ipc",
+      "number": "302",
+      "sort_key": 302,
+      "heading": "Punishment for murder",
+      "valid_from": "1862-01-01",
+      "valid_to": "2024-06-30",
+      "effective_status": "repealed",
+      "keywords": "murder kill killing killed punishment death",
+      "text": "Whoever commits murder shall be punished with death, or imprisonment for life, and shall also be liable to fine."
+    },
+    {
+      "id": "sec-ipc-420",
+      "act_id": "act-ipc",
+      "number": "420",
+      "sort_key": 420,
+      "heading": "Cheating and dishonestly inducing delivery of property",
+      "valid_from": "1862-01-01",
+      "valid_to": "2024-06-30",
+      "effective_status": "repealed",
+      "keywords": "cheat cheated cheating fraud scam deceived dishonest property punishment",
+      "text": "Whoever cheats and thereby dishonestly induces the person deceived to deliver any property to any person, or to make, alter or destroy the whole or any part of a valuable security, or anything which is signed or sealed, and which is capable of being converted into a valuable security, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine."
+    },
+    {
+      "id": "sec-bns-103-1",
+      "act_id": "act-bns",
+      "number": "103",
+      "subsection": "(1)",
+      "sort_key": 103,
+      "heading": "Punishment for murder",
+      "valid_from": "2024-07-01",
+      "effective_status": "in_force",
+      "keywords": "murder kill killing killed punishment death",
+      "text": "(1) Whoever commits murder shall be punished with death or imprisonment for life, and shall also be liable to fine."
+    },
+    {
+      "id": "sec-bns-318-4",
+      "act_id": "act-bns",
+      "number": "318",
+      "subsection": "(4)",
+      "sort_key": 318,
+      "heading": "Cheating and dishonestly inducing delivery of property",
+      "valid_from": "2024-07-01",
+      "effective_status": "in_force",
+      "keywords": "cheat cheated cheating fraud scam deceived dishonest property punishment",
+      "text": "(4) Whoever cheats and thereby dishonestly induces the person deceived to deliver any property to any person, or to make, alter or destroy the whole or any part of a valuable security, or anything which is signed or sealed, and which is capable of being converted into a valuable security, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine."
+    },
+    {
+      "id": "sec-cpa-34-2",
+      "act_id": "act-cpa",
+      "number": "34",
+      "subsection": "(2)",
+      "sort_key": 34,
+      "heading": "Where a consumer complaint can be filed (District Commission)",
+      "valid_from": "2020-07-20",
+      "effective_status": "in_force",
+      "keywords": "consumer complaint where file district commission forum shop seller shopkeeper reside jurisdiction",
+      "text": "(2) A complaint shall be instituted in a District Commission within the local limits of whose jurisdiction,— (a) the opposite party or each of the opposite parties, where there are more than one, at the time of the institution of the complaint, ordinarily resides or carries on business or has a branch office or personally works for gain; or (b) any of the opposite parties, where there are more than one, at the time of the institution of the complaint, actually and voluntarily resides, or carries on business or has a branch office, or personally works for gain, provided in such case the permission of the District Commission is given; or (c) the cause of action, wholly or in part, arises; or (d) the complainant resides or personally works for gain."
+    },
+    {
+      "id": "sec-cpa-35-1",
+      "act_id": "act-cpa",
+      "number": "35",
+      "subsection": "(1)",
+      "sort_key": 35,
+      "heading": "Who can file a consumer complaint, and how",
+      "valid_from": "2020-07-20",
+      "effective_status": "in_force",
+      "keywords": "consumer complaint file filing defective goods product phone refund service shop shopkeeper seller bought purchase online electronically",
+      "text": "(1) A complaint, in relation to any goods sold or delivered or agreed to be sold or delivered or any service provided or agreed to be provided, may be filed with a District Commission by— (a) the consumer,— (i) to whom such goods are sold or delivered or agreed to be sold or delivered or such service is provided or agreed to be provided; or (ii) who alleges unfair trade practice in respect of such goods or service; (b) any recognised consumer association, whether the consumer to whom such goods are sold or delivered or agreed to be sold or delivered or such service is provided or agreed to be provided, is a member of such association or not; (c) one or more consumers, where there are numerous consumers having the same interest, with the permission of the District Commission, on behalf of, or for the benefit of, all consumers so interested; or (d) the Central Government, the Central Authority or the State Government, as the case may be: Provided that the complaint under this sub-section may be filed electronically in such manner as may be prescribed."
+    },
+    {
+      "id": "sec-cpa-69-1",
+      "act_id": "act-cpa",
+      "number": "69",
+      "subsection": "(1)",
+      "sort_key": 69,
+      "heading": "Time limit for filing a consumer complaint",
+      "valid_from": "2020-07-20",
+      "effective_status": "in_force",
+      "keywords": "consumer complaint time limit limitation deadline years late delay when",
+      "text": "(1) The District Commission, the State Commission or the National Commission shall not admit a complaint unless it is filed within two years from the date on which the cause of action has arisen."
+    }
+  ],
+  "concordance": [
+    {
+      "id": "conc-ipc302-bns103",
+      "old_section_id": "sec-ipc-302",
+      "new_section_id": "sec-bns-103-1",
+      "relation": "equivalent",
+      "note": "IPC 302 corresponds to BNS 103(1). Similar wording does not guarantee identical legal effect."
+    },
+    {
+      "id": "conc-ipc420-bns318",
+      "old_section_id": "sec-ipc-420",
+      "new_section_id": "sec-bns-318-4",
+      "relation": "equivalent",
+      "note": "IPC 420 corresponds to BNS 318(4). Similar wording does not guarantee identical legal effect."
+    }
+  ]
+}

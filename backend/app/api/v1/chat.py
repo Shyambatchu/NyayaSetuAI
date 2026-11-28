@@ -1,5 +1,6 @@
+import json
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import text
@@ -7,7 +8,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.db import get_session
-from app.schemas.chat import CreateSessionResponse, MessageResponse, SendMessageRequest
+from app.rag.pipeline import PROMPT_VERSION, answer_question
+from app.schemas.chat import (
+    Citation,
+    CreateSessionResponse,
+    MessageResponse,
+    SendMessageRequest,
+)
 
 router = APIRouter()
 
@@ -17,11 +24,11 @@ def _iso(moment: datetime) -> str:
 
 
 def _now_iso() -> str:
-    return _iso(datetime.now(timezone.utc))
+    return _iso(datetime.now(UTC))
 
 
 def _now_iso_offset(days: int) -> str:
-    return _iso(datetime.now(timezone.utc) + timedelta(days=days))
+    return _iso(datetime.now(UTC) + timedelta(days=days))
 
 
 @router.post("/sessions", response_model=CreateSessionResponse)
@@ -61,38 +68,100 @@ async def send_message(
         raise HTTPException(status_code=404, detail="session_not_found")
     user_id = row[0]
 
-    user_message_id = str(uuid.uuid4())
+    history_rows = (
+        await session.execute(
+            text(
+                "SELECT role, content FROM chat_messages WHERE session_id = :id "
+                "ORDER BY created_at DESC LIMIT 6"
+            ),
+            {"id": session_id},
+        )
+    ).all()
+    history = [(r[0], r[1]) for r in reversed(history_rows)]
+
     await session.execute(
         text(
-            "INSERT INTO chat_messages (id, session_id, user_id, role, language, content) "
-            "VALUES (:id, :session_id, :user_id, 'user', 'en', :content)"
+            "INSERT INTO chat_messages (id, session_id, user_id, role, language, content, created_at) "
+            "VALUES (:id, :session_id, :user_id, 'user', 'en', :content, :created_at)"
         ),
-        {"id": user_message_id, "session_id": session_id, "user_id": user_id, "content": body.content},
+        {
+            "id": str(uuid.uuid4()),
+            "session_id": session_id,
+            "user_id": user_id,
+            "content": body.content,
+            "created_at": _now_iso(),
+        },
     )
 
-    # Phase 1 stub: the real RAG pipeline (retrieval, generation, citation
-    # validation) lands in Phase 3. Until then every answer is honestly
-    # insufficient_sources, not a guess.
+    answer = await answer_question(session, body.content.strip(), history)
+
+    citations = [
+        Citation(
+            marker=f"S{n}",
+            act_title=p.act_title,
+            label=p.label,
+            heading=p.heading,
+            text=p.text,
+            source_url=p.source_url,
+            effective_status=p.effective_status,
+            validation_status=p.validation_status,
+            valid_from=p.valid_from,
+            valid_to=p.valid_to,
+            last_verified_at=p.last_verified_at,
+            replaced_by=p.replaced_by,
+        )
+        for n in answer.cited
+        for p in [answer.passages[n - 1]]
+    ]
+
     assistant_message_id = str(uuid.uuid4())
     created_at = _now_iso()
-    stub_content = (
-        "The retrieval and answer pipeline isn't built yet (Phase 3 of the roadmap) — "
-        "this reply only proves the chat wiring and deployment work end to end."
-    )
     await session.execute(
         text(
             "INSERT INTO chat_messages "
-            "(id, session_id, user_id, role, language, content, answer_status, created_at) "
-            "VALUES (:id, :session_id, :user_id, 'assistant', 'en', :content, 'insufficient_sources', :created_at)"
+            "(id, session_id, user_id, role, language, content, answer_status, structured_answer, "
+            " urgency, law_as_of, retrieval_trace, prompt_version, llm_provider, llm_model, "
+            " input_tokens, output_tokens, latency_ms, created_at) "
+            "VALUES (:id, :session_id, :user_id, 'assistant', 'en', :content, :status, :structured, "
+            " :urgency, :law_as_of, :trace, :prompt_version, :provider, :model, "
+            " :in_tok, :out_tok, :latency, :created_at)"
         ),
         {
             "id": assistant_message_id,
             "session_id": session_id,
             "user_id": user_id,
-            "content": stub_content,
+            "content": answer.content,
+            "status": answer.status,
+            "structured": json.dumps({"citations": [c.model_dump() for c in citations]}),
+            "urgency": answer.urgency,
+            "law_as_of": answer.law_as_of,
+            "trace": json.dumps(answer.trace),
+            "prompt_version": PROMPT_VERSION,
+            "provider": answer.provider,
+            "model": answer.model,
+            "in_tok": answer.input_tokens,
+            "out_tok": answer.output_tokens,
+            "latency": answer.latency_ms,
             "created_at": created_at,
         },
     )
+    for n in answer.cited:
+        p = answer.passages[n - 1]
+        await session.execute(
+            text(
+                "INSERT INTO legal_citations "
+                "(id, message_id, marker, chunk_id, section_id, source_id, verification_status) "
+                "VALUES (:id, :mid, :marker, :chunk, :section, :source, 'verified')"
+            ),
+            {
+                "id": str(uuid.uuid4()),
+                "mid": assistant_message_id,
+                "marker": f"S{n}",
+                "chunk": p.chunk_id,
+                "section": p.section_id,
+                "source": p.source_id,
+            },
+        )
     await session.execute(
         text("UPDATE chat_sessions SET last_message_at = :now WHERE id = :id"),
         {"now": created_at, "id": session_id},
@@ -102,7 +171,10 @@ async def send_message(
     return MessageResponse(
         id=assistant_message_id,
         role="assistant",
-        content=stub_content,
-        answer_status="insufficient_sources",
+        content=answer.content,
+        answer_status=answer.status,
         created_at=created_at,
+        citations=citations,
+        urgency=answer.urgency,
+        law_as_of=answer.law_as_of,
     )
