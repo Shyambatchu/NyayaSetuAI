@@ -1440,3 +1440,57 @@ button:disabled {
     scroll-behavior: auto !important;
   }
 }
+
+/* ==========================================================================
+   Read aloud
+   ========================================================================== */
+.read-toggle.on {
+  background: var(--gold-50);
+  border-color: var(--gold);
+  color: var(--gold-700);
+}
+
+.listen-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin: 12px 0 0;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+
+.listen-button:hover:not(:disabled) {
+  border-color: var(--gold);
+  background: var(--gold-50);
+}
+
+.listen-button.playing {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #f3efe6;
+}
+
+.listen-button:disabled {
+  opacity: 0.7;
+  color: var(--muted);
+}
+
+.listen-note {
+  font-weight: 400;
+}
+
+@media (max-width: 379px) {
+  .topbar {
+    gap: 2px;
+  }
+  .topbar .icon-button {
+    width: 40px;
+  }
+}

@@ -61,6 +61,11 @@ type Strings = {
   feedback: { helpful: string; not_helpful: string; incorrect_citation: string; incorrect_explanation: string }
   feedbackThanks: string
   rateLimited: string
+  readAloudOn: string
+  readAloudOff: string
+  listen: string
+  stopListening: string
+  noVoice: string
 }
 
 const en: Strings = {
@@ -139,6 +144,11 @@ const en: Strings = {
   },
   feedbackThanks: 'Thank you. Your feedback was recorded.',
   rateLimited: 'Too many messages in a short time. Please wait a minute and try again.',
+  readAloudOn: 'Read answers aloud: on',
+  readAloudOff: 'Read answers aloud: off',
+  listen: 'Listen',
+  stopListening: 'Stop',
+  noVoice: 'This device has no voice for this language',
 }
 
 const hi: Strings = {
@@ -217,6 +227,11 @@ const hi: Strings = {
   },
   feedbackThanks: 'धन्यवाद। आपकी प्रतिक्रिया दर्ज हो गई।',
   rateLimited: 'कम समय में बहुत सारे संदेश। कृपया एक मिनट रुककर फिर कोशिश करें।',
+  readAloudOn: 'जवाब बोलकर सुनाएँ: चालू',
+  readAloudOff: 'जवाब बोलकर सुनाएँ: बंद',
+  listen: 'सुनें',
+  stopListening: 'रोकें',
+  noVoice: 'इस डिवाइस पर इस भाषा की आवाज़ उपलब्ध नहीं है',
 }
 
 const te: Strings = {
@@ -295,6 +310,11 @@ const te: Strings = {
   },
   feedbackThanks: 'ధన్యవాదాలు. మీ అభిప్రాయం నమోదైంది.',
   rateLimited: 'తక్కువ సమయంలో చాలా సందేశాలు. దయచేసి ఒక నిమిషం ఆగి మళ్లీ ప్రయత్నించండి.',
+  readAloudOn: 'సమాధానాలు చదివి వినిపించు: ఆన్',
+  readAloudOff: 'సమాధానాలు చదివి వినిపించు: ఆఫ్',
+  listen: 'వినండి',
+  stopListening: 'ఆపు',
+  noVoice: 'ఈ పరికరంలో ఈ భాషకు గొంతు అందుబాటులో లేదు',
 }
 
 export const STRINGS: Record<Lang, Strings> = { en, hi, te }

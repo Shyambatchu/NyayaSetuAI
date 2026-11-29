@@ -21,6 +21,9 @@ type IconName =
   | 'thumbDown'
   | 'flag'
   | 'refresh'
+  | 'speaker'
+  | 'speakerOff'
+  | 'stopSquare'
 
 const PATHS: Record<IconName, string> = {
   book: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5',
@@ -44,6 +47,9 @@ const PATHS: Record<IconName, string> = {
   thumbDown: 'M17 14V3h3v11zM17 14l-4 7a2 2 0 0 1-2-2v-4H5.5a2 2 0 0 1-2-2.3l1.2-7A2 2 0 0 1 6.7 3H17',
   flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
   refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
+  speaker: 'M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13',
+  speakerOff: 'M11 5 6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6',
+  stopSquare: 'M7 7h10v10H7z',
 }
 
 export function Icon({ name, size = 20, label }: { name: IconName; size?: number; label?: string }) {

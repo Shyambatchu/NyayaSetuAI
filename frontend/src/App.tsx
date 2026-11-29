@@ -6,6 +6,16 @@ import { Icon, type IconName } from './components/Icons'
 import { Logo, LogoMark } from './components/Logo'
 import { LANGS, STRINGS, initialLang, type Lang } from './i18n'
 import { useSpeechInput } from './useSpeechInput'
+import { useSpeechOutput } from './useSpeechOutput'
+
+const READ_ALOUD_KEY = 'vidhiverse_read_aloud'
+function initialReadAloud(): boolean {
+  try {
+    return localStorage.getItem(READ_ALOUD_KEY) === 'on'
+  } catch {
+    return false
+  }
+}
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api/v1'
 const APP_NAME = import.meta.env.VITE_APP_NAME ?? 'VidhiVerse AI'
@@ -114,6 +124,21 @@ export default function App() {
   const isWide = useMediaQuery(WIDE_QUERY)
   const s = STRINGS[lang]
   const speech = useSpeechInput(lang, setInput)
+  const voice = useSpeechOutput()
+  const [autoRead, setAutoRead] = useState<boolean>(initialReadAloud)
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(READ_ALOUD_KEY, autoRead ? 'on' : 'off')
+    } catch {
+      // storage unavailable
+    }
+  }, [autoRead])
+
+  function toggleAutoRead() {
+    if (autoRead) voice.stop()
+    setAutoRead((v) => !v)
+  }
 
   const startSession = useCallback(() => {
     freshSession()
@@ -161,6 +186,7 @@ export default function App() {
 
     speech.stop()
     speech.clearError()
+    voice.stop()
     setInput('')
     setErrorKey(null)
     setFailedQuestion(null)
@@ -193,6 +219,12 @@ export default function App() {
         },
       ])
       setActiveAnswerId(reply.citations?.length ? reply.id : null)
+      if (autoRead) {
+        // After the answer is on screen, and outside the send logic: a speech problem
+        // can never turn a delivered answer into "could not be sent".
+        const spokenLang = (reply.language as Lang) ?? lang
+        window.setTimeout(() => voice.speak(reply.id, reply.content, spokenLang), 0)
+      }
     } catch (err) {
       setErrorKey(err instanceof RateLimitedError ? 'rateLimited' : 'sendFailed')
       setFailedQuestion(trimmed)
@@ -228,6 +260,7 @@ export default function App() {
   }
 
   function newChat() {
+    voice.stop()
     stashCurrent()
     setChatId(newChatId())
     setMessages([])
@@ -243,6 +276,7 @@ export default function App() {
   // the new language and keeps the previous one under "Recent chats".
   function changeLanguage(next: Lang) {
     if (next === lang) return
+    voice.stop()
     if (messages.length > 0) newChat()
     setLang(next)
   }
@@ -384,6 +418,18 @@ export default function App() {
             <span className="topbar-name">{APP_NAME}</span>
           </div>
           <div className="topbar-spacer" />
+          {voice.supported && (
+            <button
+              type="button"
+              className={autoRead ? 'icon-button read-toggle on' : 'icon-button read-toggle'}
+              onClick={toggleAutoRead}
+              aria-pressed={autoRead}
+              aria-label={autoRead ? s.readAloudOn : s.readAloudOff}
+              title={autoRead ? s.readAloudOn : s.readAloudOff}
+            >
+              <Icon name={autoRead ? 'speaker' : 'speakerOff'} />
+            </button>
+          )}
           {langSwitch}
           {!inWelcome && (
             <button type="button" className="icon-button topbar-new" onClick={newChat} aria-label={s.newChat} title={s.newChat}>
@@ -510,6 +556,26 @@ export default function App() {
                           />
                         ))}
 
+                      {voice.supported &&
+                        (() => {
+                          const answerLang = m.language ?? lang
+                          const available = voice.canSpeak(answerLang)
+                          const playing = voice.speakingId === m.id
+                          return (
+                            <button
+                              type="button"
+                              className={playing ? 'listen-button playing' : 'listen-button'}
+                              onClick={() => (playing ? voice.stop() : voice.speak(m.id, m.content, answerLang))}
+                              disabled={!available}
+                              aria-pressed={playing}
+                              title={available ? undefined : STRINGS[answerLang].noVoice}
+                            >
+                              <Icon name={playing ? 'stopSquare' : 'speaker'} size={16} />
+                              {playing ? s.stopListening : s.listen}
+                              {!available && <span className="listen-note">· {STRINGS[answerLang].noVoice}</span>}
+                            </button>
+                          )
+                        })()}
                       {m.feedback ? (
                         <p className="feedback-thanks" role="status">
                           <Icon name="check" size={16} />

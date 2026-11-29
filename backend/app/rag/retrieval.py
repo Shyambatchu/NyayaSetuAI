@@ -40,7 +40,8 @@ STOPWORDS = set(
     times year years day days able allowed happen happens happened okay mean means said says
     say tell told ask asked going come came file files filed filing case cases help problem
     problems issue issues matter matters rule rules process procedure steps step apply
-    against towards regarding among between before after during because while""".split()
+    against towards regarding among between before after during because while proceed proceeds
+    proceeding proceedings procedure procedures legally lawfully someone somebody money""".split()
 )
 
 # A question with nothing searchable of its own only borrows the previous question's

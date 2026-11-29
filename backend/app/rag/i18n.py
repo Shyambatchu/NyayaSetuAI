@@ -66,15 +66,18 @@ TEXTS: dict[str, dict[str, str]] = {
         "en": "I couldn't find anything in our legal reference library that answers this, so I won't guess. "
         "Our library currently covers selected fundamental rights in the Constitution, consumer "
         "complaints under the Consumer Protection Act, 2019, and some criminal provisions of the "
-        "IPC and BNS. Try rephrasing, or mention the article or section if you know it.",
+        "IPC and BNS. Try rephrasing, or mention the article or section if you know it. "
+        "For your situation, a lawyer or your District Legal Services Authority (free legal aid) can help.",
         "hi": "हमारी कानूनी संदर्भ लाइब्रेरी में इसका जवाब नहीं मिला, इसलिए मैं अनुमान नहीं लगाऊँगा। "
         "अभी लाइब्रेरी में संविधान के कुछ मौलिक अधिकार, उपभोक्ता संरक्षण अधिनियम, 2019 के तहत "
         "शिकायत, और IPC व BNS के कुछ आपराधिक प्रावधान हैं। सवाल दूसरे शब्दों में पूछें, या "
-        "अनुच्छेद/धारा संख्या बताएँ।",
+        "अनुच्छेद/धारा संख्या बताएँ। अपनी स्थिति के लिए किसी वकील या अपने ज़िला विधिक सेवा प्राधिकरण "
+        "(मुफ़्त कानूनी सहायता) से मदद लें।",
         "te": "మా న్యాయ సూచన గ్రంథాలయంలో దీనికి సమాధానం దొరకలేదు, కాబట్టి నేను ఊహించి చెప్పను. "
         "ప్రస్తుతం గ్రంథాలయంలో రాజ్యాంగంలోని కొన్ని ప్రాథమిక హక్కులు, వినియోగదారుల రక్షణ చట్టం, "
         "2019 కింద ఫిర్యాదులు, IPC మరియు BNS లోని కొన్ని నేర నిబంధనలు ఉన్నాయి. ప్రశ్నను వేరే "
-        "మాటల్లో అడగండి, లేదా ఆర్టికల్/సెక్షన్ నంబర్ చెప్పండి.",
+        "మాటల్లో అడగండి, లేదా ఆర్టికల్/సెక్షన్ నంబర్ చెప్పండి. మీ పరిస్థితి కోసం న్యాయవాదిని లేదా మీ జిల్లా "
+        "న్యాయ సేవల ప్రాధికార సంస్థను (ఉచిత న్యాయ సహాయం) సంప్రదించండి.",
     },
     "historical_note": {
         "en": "Which law applies depends on when the conduct took place. {old} applies to conduct "
@@ -88,9 +91,12 @@ TEXTS: dict[str, dict[str, str]] = {
         "ఆ తేదీకి ముందు జరిగిన ఘటనలకు అది స్వయంచాలకంగా వర్తించదు. మీ తేదీల కోసం న్యాయవాదిని సంప్రదించండి.",
     },
     "model_declined": {
-        "en": "The sources I found don't answer this question, so I won't guess.",
-        "hi": "मिले हुए स्रोत इस सवाल का जवाब नहीं देते, इसलिए मैं अनुमान नहीं लगाऊँगा।",
-        "te": "దొరికిన మూలాలు ఈ ప్రశ్నకు సమాధానం ఇవ్వవు, కాబట్టి నేను ఊహించి చెప్పను.",
+        "en": "The sources I found don't answer this question, so I won't guess. "
+        "A lawyer or your District Legal Services Authority (free legal aid) can help with your situation.",
+        "hi": "मिले हुए स्रोत इस सवाल का जवाब नहीं देते, इसलिए मैं अनुमान नहीं लगाऊँगा। "
+        "अपनी स्थिति के लिए किसी वकील या ज़िला विधिक सेवा प्राधिकरण (मुफ़्त कानूनी सहायता) से मदद लें।",
+        "te": "దొరికిన మూలాలు ఈ ప్రశ్నకు సమాధానం ఇవ్వవు, కాబట్టి నేను ఊహించి చెప్పను. "
+        "మీ పరిస్థితి కోసం న్యాయవాదిని లేదా జిల్లా న్యాయ సేవల ప్రాధికార సంస్థను (ఉచిత న్యాయ సహాయం) సంప్రదించండి.",
     },
 }
 
