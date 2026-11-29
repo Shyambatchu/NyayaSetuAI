@@ -38,7 +38,7 @@ People in India often can't get a lawyer for a first question, and general-purpo
 
 ### Current scope and honest limits
 - The demo library is small: selected fundamental rights in the Constitution; IPC 302/420/441/447 (murder, cheating, criminal trespass) with their BNS replacements; and filing provisions of the Consumer Protection Act, 2019. Everything else is declined by design.
-- Provision texts are marked "pending legal review" in the UI until checked against India Code. No lawyer has reviewed the answers.
+- Provision texts are marked "pending legal review" in the UI until checked against India Code. The citation check confirms that every quotation matches the stored text; it does not by itself certify that the stored text is legally correct, which is what the India Code check is for. No lawyer has reviewed the answers.
 - Hindi and Telugu are beta: machine-translated and not yet reviewed by native speakers. Voice input depends on the browser (best in Chrome on Android), and Chrome sends the audio to Google to convert it to text.
 - Chat history on the free demo server resets when it restarts.
 - VidhiVerse AI is independently developed, not affiliated with the Government of India, and does not replace lawyers or government services such as Nyaya Setu, NALSA or Tele-Law.
