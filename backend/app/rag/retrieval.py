@@ -301,6 +301,20 @@ JOIN legal_sources src ON src.id = s.source_id
 
 USABLE_STATUSES = "('verified','needs_review')"
 
+# India Code lists an Act's sections ten to a page, in number order, at /act/<id>/sections.
+# Per-section records there carry only metadata, so a citation links to the list page that
+# holds its section; the reader opens the section there. PDF-only records keep their link.
+_INDIA_CODE_ACT = re.compile(r"^https://indiacode\.gov\.in/act/[0-9a-f-]{36}$")
+SECTIONS_PER_PAGE = 10
+
+
+def section_link(source_url: str, section_number: str) -> str:
+    m = re.match(r"\d+", section_number)
+    if not m or not _INDIA_CODE_ACT.match(source_url):
+        return source_url
+    page = (int(m.group()) - 1) // SECTIONS_PER_PAGE + 1
+    return f"{source_url}/sections?spc.page={page}"
+
 
 def _to_passage(row) -> Passage:
     replaced_by = None
@@ -318,7 +332,7 @@ def _to_passage(row) -> Passage:
         section_number=row[5],
         heading=row[6],
         text=row[7],
-        source_url=row[8],
+        source_url=section_link(row[8], row[5]),
         effective_status=row[9],
         validation_status=row[10],
         valid_from=row[11],

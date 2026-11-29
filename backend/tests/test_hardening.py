@@ -456,3 +456,24 @@ def test_model_decline_of_named_provision_falls_back_to_quoting_it(chat, provide
     labels_ = [c["label"] for c in r["citations"]]
     assert any("Section 302, Indian Penal Code" in x for x in labels_)
     assert any("Section 103(1), Bharatiya Nyaya Sanhita" in x for x in labels_)
+
+
+def test_citation_links_open_the_india_code_page_listing_the_section():
+    # Pages checked by hand on indiacode.gov.in (2026-11-29): each lists the cited section.
+    from app.rag.retrieval import section_link
+
+    bns = "https://indiacode.gov.in/act/4bb3e636-ed67-4731-8fb1-7ebfd83e1584"
+    cpa = "https://indiacode.gov.in/act/1b6c1754-47b1-411e-9607-1712a9caf368"
+    assert section_link(bns, "103(1)") == bns + "/sections?spc.page=11"
+    assert section_link(bns, "318(4)") == bns + "/sections?spc.page=32"
+    assert section_link(bns, "329(1)") == bns + "/sections?spc.page=33"
+    assert section_link(cpa, "34(2)") == cpa + "/sections?spc.page=4"
+    assert section_link(cpa, "69(1)") == cpa + "/sections?spc.page=7"
+    pdf = "https://indiacode.gov.in/items/972afbe0-a2de-415d-9df5-8d70038056ad"
+    assert section_link(pdf, "302") == pdf
+
+
+def test_trespass_citation_links_to_its_section_page(chat):
+    r = chat("What is the punishment for criminal trespass under BNS 329?")
+    bns = [c for c in r["citations"] if "Bharatiya" in c["label"]]
+    assert bns and all(c["source_url"].endswith("/sections?spc.page=33") for c in bns)
