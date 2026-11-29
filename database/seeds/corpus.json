@@ -1,13 +1,13 @@
 {
-  "_readme": "Demo corpus for the hackathon submission. Every section is 'needs_review' until a human has compared text_original word-for-word with the official source at source_url and set validation_status to 'verified' and last_verified_at to that date. Loaded at backend startup by database/seeds/load_corpus.py (idempotent upsert by id).",
+  "_readme": "Demo corpus for the hackathon submission. A section is 'verified' only after its text has been compared word for word with the official text on India Code (indiacode.gov.in, the source_url of its source) and last_verified_at set to that date; every other section stays 'needs_review'. Loaded at backend startup by database/seeds/load_corpus.py (idempotent upsert by id).",
   "sources": [
     {
       "id": "src-coi",
       "title": "The Constitution of India",
-      "publisher": "Legislative Department, Ministry of Law and Justice",
+      "publisher": "India Code, Legislative Department, Ministry of Law and Justice",
       "source_type": "constitution",
       "jurisdiction_level": "national",
-      "source_url": "https://legislative.gov.in/constitution-of-india/",
+      "source_url": "https://indiacode.gov.in/items/544213ec-4072-44b2-a6fc-69fb84df2001",
       "validation_status": "needs_review"
     },
     {
@@ -16,7 +16,7 @@
       "publisher": "India Code, Ministry of Law and Justice",
       "source_type": "central_act",
       "jurisdiction_level": "central",
-      "source_url": "https://www.indiacode.nic.in/",
+      "source_url": "https://indiacode.gov.in/items/972afbe0-a2de-415d-9df5-8d70038056ad",
       "validation_status": "needs_review"
     },
     {
@@ -25,7 +25,7 @@
       "publisher": "India Code, Ministry of Law and Justice",
       "source_type": "central_act",
       "jurisdiction_level": "central",
-      "source_url": "https://www.indiacode.nic.in/handle/123456789/20062",
+      "source_url": "https://indiacode.gov.in/act/4bb3e636-ed67-4731-8fb1-7ebfd83e1584",
       "validation_status": "needs_review"
     },
     {
@@ -34,7 +34,7 @@
       "publisher": "India Code, Ministry of Law and Justice",
       "source_type": "central_act",
       "jurisdiction_level": "central",
-      "source_url": "https://www.indiacode.nic.in/",
+      "source_url": "https://indiacode.gov.in/act/1b6c1754-47b1-411e-9607-1712a9caf368",
       "validation_status": "needs_review"
     }
   ],
@@ -213,6 +213,8 @@
       "heading": "Punishment for murder",
       "valid_from": "2024-07-01",
       "effective_status": "in_force",
+      "validation_status": "verified",
+      "last_verified_at": "2026-11-29",
       "keywords": "murder kill killing killed punishment death",
       "text": "(1) Whoever commits murder shall be punished with death or imprisonment for life, and shall also be liable to fine."
     },
@@ -225,6 +227,8 @@
       "heading": "Cheating and dishonestly inducing delivery of property",
       "valid_from": "2024-07-01",
       "effective_status": "in_force",
+      "validation_status": "verified",
+      "last_verified_at": "2026-11-29",
       "keywords": "cheat cheated cheating fraud scam deceived dishonest property punishment",
       "text": "(4) Whoever cheats and thereby dishonestly induces the person deceived to deliver any property to any person, or to make, alter or destroy the whole or any part of a valuable security, or anything which is signed or sealed, and which is capable of being converted into a valuable security, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine."
     },
@@ -261,8 +265,10 @@
       "heading": "Criminal trespass",
       "valid_from": "2024-07-01",
       "effective_status": "in_force",
+      "validation_status": "verified",
+      "last_verified_at": "2026-11-29",
       "keywords": "trespass trespassed trespassing encroach encroached encroachment occupied occupy occupation entered enter land plot site house premises possession intimidate annoy neighbour illegally unlawfully",
-      "text": "(1) Whoever enters into or upon property in the possession of another with intent to commit an offence or to intimidate, insult or annoy any person in possession of such property; or having lawfully entered into or upon such property, unlawfully remains there with intent thereby to intimidate, insult or annoy any such person or with intent to commit an offence, is said to commit criminal trespass."
+      "text": "(1) Whoever enters into or upon property in the possession of another with intent to commit an offence or to intimidate, insult or annoy any person in possession of such property or having lawfully entered into or upon such property, unlawfully remains there with intent thereby to intimidate, insult or annoy any such person or with intent to commit an offence is said to commit criminal trespass."
     },
     {
       "id": "sec-bns-329-3",
@@ -273,6 +279,8 @@
       "heading": "Punishment for criminal trespass",
       "valid_from": "2024-07-01",
       "effective_status": "in_force",
+      "validation_status": "verified",
+      "last_verified_at": "2026-11-29",
       "keywords": "trespass trespassing encroach encroachment occupied land plot house punishment",
       "text": "(3) Whoever commits criminal trespass shall be punished with imprisonment of either description for a term which may extend to three months, or with fine which may extend to five thousand rupees, or with both."
     },
@@ -285,8 +293,10 @@
       "heading": "Where a consumer complaint can be filed (District Commission)",
       "valid_from": "2020-07-20",
       "effective_status": "in_force",
+      "validation_status": "verified",
+      "last_verified_at": "2026-11-29",
       "keywords": "consumer complaint where file district commission forum shop seller shopkeeper reside jurisdiction",
-      "text": "(2) A complaint shall be instituted in a District Commission within the local limits of whose jurisdiction,— (a) the opposite party or each of the opposite parties, where there are more than one, at the time of the institution of the complaint, ordinarily resides or carries on business or has a branch office or personally works for gain; or (b) any of the opposite parties, where there are more than one, at the time of the institution of the complaint, actually and voluntarily resides, or carries on business or has a branch office, or personally works for gain, provided in such case the permission of the District Commission is given; or (c) the cause of action, wholly or in part, arises; or (d) the complainant resides or personally works for gain."
+      "text": "(2) A complaint shall be instituted in a District Commission within the local limits of whose jurisdiction,— (a) the opposite party or each of the opposite parties, where there are more than one, at the time of the institution of the complaint, ordinarily resides or carries on business or has a branch office or personally works for gain; or (b) any of the opposite parties, where there are more than one, at the time of the institution of the complaint, actually and voluntarily resides, or carries on business or has a branch office, or personally works for gain, provided that in such case the permission of the District Commission is given; or (c) the cause of action, wholly or in part, arises; or (d) the complainant resides or personally works for gain."
     },
     {
       "id": "sec-cpa-35-1",
@@ -297,8 +307,10 @@
       "heading": "Who can file a consumer complaint, and how",
       "valid_from": "2020-07-20",
       "effective_status": "in_force",
+      "validation_status": "verified",
+      "last_verified_at": "2026-11-29",
       "keywords": "consumer complaint file filing defective goods product phone refund service shop shopkeeper seller bought purchase online electronically",
-      "text": "(1) A complaint, in relation to any goods sold or delivered or agreed to be sold or delivered or any service provided or agreed to be provided, may be filed with a District Commission by— (a) the consumer,— (i) to whom such goods are sold or delivered or agreed to be sold or delivered or such service is provided or agreed to be provided; or (ii) who alleges unfair trade practice in respect of such goods or service; (b) any recognised consumer association, whether the consumer to whom such goods are sold or delivered or agreed to be sold or delivered or such service is provided or agreed to be provided, is a member of such association or not; (c) one or more consumers, where there are numerous consumers having the same interest, with the permission of the District Commission, on behalf of, or for the benefit of, all consumers so interested; or (d) the Central Government, the Central Authority or the State Government, as the case may be: Provided that the complaint under this sub-section may be filed electronically in such manner as may be prescribed."
+      "text": "(1) A complaint, in relation to any goods sold or delivered or agreed to be sold or delivered or any service provided or agreed to be provided, may be filed with a District Commission by— (a) the consumer,— (i) to whom such goods are sold or delivered or agreed to be sold or delivered or such service is provided or agreed to be provided; or (ii) who alleges unfair trade practice in respect of such goods or service; (b) any recognised consumer association, whether the consumer to whom such goods are sold or delivered or agreed to be sold or delivered or such service is provided or agreed to be provided, or who alleges unfair trade practice in respect of such goods or service, is a member of such association or not; (c) one or more consumers, where there are numerous consumers having the same interest, with the permission of the District Commission, on behalf of, or for the benefit of, all consumers so interested; or (d) the Central Government, the Central Authority or the State Government, as the case may be: Provided that the complaint under this sub-section may be filed electronically in such manner as may be prescribed."
     },
     {
       "id": "sec-cpa-69-1",
@@ -309,6 +321,8 @@
       "heading": "Time limit for filing a consumer complaint",
       "valid_from": "2020-07-20",
       "effective_status": "in_force",
+      "validation_status": "verified",
+      "last_verified_at": "2026-11-29",
       "keywords": "consumer complaint time limit limitation deadline years late delay when",
       "text": "(1) The District Commission, the State Commission or the National Commission shall not admit a complaint unless it is filed within two years from the date on which the cause of action has arisen."
     }

@@ -20,7 +20,7 @@ were brought back as beta on 2026-11-28; see the status update above.) Reasons a
 | Phase | Status |
 |---|---|
 | 1. Scaffold + deploy skeleton | Code done; **Render/Cloudflare deploy not yet done** (manual steps below) |
-| 2. Corpus | Done (18 provisions); **texts still to verify against India Code** |
+| 2. Corpus | Done (18 provisions); 7 checked against India Code (BNS, Consumer Protection Act), 11 still to check (Constitution, IPC) |
 | 3. RAG pipeline | Done: keyword + direct reference search, Gemini/Groq, citation validator, evidence gate and refusals. Vector search was dropped (not needed for 14 provisions) |
 | 4. Chat API + UI | Done, without streaming: citation cards, mobile layout |
 | 5. Rehearse + submit | Not started. Description drafted in [31](31-submission-description.md) |

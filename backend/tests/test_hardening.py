@@ -230,7 +230,8 @@ def test_current_bns_query_cites_only_bns(chat):
     assert labels(r) == ["Section 103(1), Bharatiya Nyaya Sanhita, 2023"]
     assert r["citations"][0]["effective_status"] == "in_force"
     assert r["citations"][0]["valid_from"] == "2024-07-01"
-    assert "indiacode.nic.in/handle/123456789/20062" in r["citations"][0]["source_url"]
+    assert "indiacode.gov.in/act/4bb3e636-ed67-4731-8fb1-7ebfd83e1584" in r["citations"][0]["source_url"]
+    assert r["citations"][0]["validation_status"] == "verified"
 
 
 def test_historical_ipc_query_is_marked_repealed_with_dates(chat):
@@ -404,7 +405,19 @@ def test_answers_never_claim_a_verified_library_while_texts_are_pending(chat):
         assert "verified library" not in r["content"].lower()
         assert "verified legal text" not in r["content"].lower()
         if r["citations"]:
-            assert all(c["validation_status"] == "needs_review" for c in r["citations"])
+            assert all(c["validation_status"] in ("verified", "needs_review") for c in r["citations"])
+            assert all(c["validation_status"] == "needs_review" or c["last_verified_at"] for c in r["citations"])
+
+
+def test_verified_sections_carry_a_check_date_and_official_source():
+    import json
+    from pathlib import Path
+
+    corpus = json.loads((Path(__file__).resolve().parents[2] / "database/seeds/corpus.json").read_text(encoding="utf-8"))
+    for s in corpus["sections"]:
+        if s.get("validation_status") == "verified":
+            assert s.get("last_verified_at"), s["id"]
+    assert all(src["source_url"].startswith("https://indiacode.gov.in/") for src in corpus["sources"])
 
 
 def test_historical_answer_explains_which_law_applies(chat):

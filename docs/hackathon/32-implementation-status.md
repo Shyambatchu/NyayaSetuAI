@@ -34,13 +34,13 @@ The documents in `product/` and `technical/` describe the **full product vision*
 | Translation provider, glossary, protected-token translation ([15](../technical/15-multilingual-architecture.md)) | The LLM answers directly in Hindi/Telugu; fixed texts hand-written; native search terms per provision; quotations stay English | Small corpus; quotations must stay checkable |
 | Hindi/Telugu P1 after native review; voice P2 (D-25) | Shipped as **beta** with a visible notice; voice **input** only (no read-aloud) | Pulled in on 2026-11-28 for citizen access (D-26) |
 | Citation markers `C1` | Markers `S1` | Naming only |
-| Corpus verified by a reviewer before use | Texts are entered from memory and marked `needs_review`; UI shows "Text pending legal review" | Verification against India Code still to be done (§3) |
+| Corpus verified by a reviewer before use | 7 of 18 texts (BNS, Consumer Protection Act) checked against India Code on 2026-11-29 and marked `verified`; the rest show "Text pending legal review" | Constitution and IPC still to check (§3) |
 
 ## 3. Not done yet (needed for submission)
 
 1. Deploy to Render + Cloudflare Pages and smoke-test the live link ([29 §0](29-development-roadmap.md)).
 2. Add `LLM_API_KEY` (Gemini) and confirm one real model answer; confirm the model name is still served.
-3. Verify the 18 provision texts word-for-word against India Code; set `validation_status: verified`, real `source_url` and `last_verified_at`.
+3. Verify the remaining 11 provision texts (Constitution 7, IPC 4) word-for-word against the India Code PDFs; set `validation_status: verified`, real `source_url` and `last_verified_at`.
 4. Native-speaker review of Hindi/Telugu UI strings, answer texts and search terms.
 5. Fill the demo URL into [31](31-submission-description.md), submit from the team page.
 6. Backup screen recording; two rehearsals on the deployed link; test voice on an Android phone in Chrome.
