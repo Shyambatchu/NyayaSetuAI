@@ -22,3 +22,13 @@ def test_law_as_of():
     today = date(2026, 11, 28)
     assert parse_law_as_of("I was cheated in March 2024", today) == "2024-03-15"
     assert parse_law_as_of("What is the punishment for murder?", today) == "2026-11-28"
+
+
+def test_section_pairs_with_nearest_act_name():
+    from app.rag.retrieval import normalize_native
+
+    def r(q):
+        return [(x.act_id, x.number) for x in parse_references(normalize_native(q))]
+
+    assert r("IPC की धारा 302 की जगह BNS में क्या आया?") == [("act-ipc", "302")]
+    assert r("what is in section 103 of the new bns law") == [("act-bns", "103")]

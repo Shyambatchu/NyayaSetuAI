@@ -47,17 +47,17 @@ def test_generic_spoken_words_alone_do_not_match(chat, question):
 
 def test_suggested_and_topic_questions_all_answer(chat):
     questions = [
-        "What are my consumer rights?",
+        "How can I file a consumer complaint?",
         "What are my rights during an arrest?",
-        "How can I file a complaint?",
+        "Is education free for children in India?",
         "Can I express my opinions freely?",
-        "मेरे उपभोक्ता अधिकार क्या हैं?",
+        "उपभोक्ता शिकायत कैसे दर्ज करूँ?",
         "गिरफ्तारी के दौरान मेरे क्या अधिकार हैं?",
-        "मैं शिकायत कैसे दर्ज करूँ?",
+        "क्या भारत में बच्चों की शिक्षा मुफ्त है?",
         "क्या मैं अपनी राय खुलकर कह सकता हूँ?",
-        "నా వినియోగదారు హక్కులు ఏమిటి?",
+        "వినియోగదారు ఫిర్యాదు ఎలా చేయాలి?",
         "అరెస్టు సమయంలో నా హక్కులు ఏమిటి?",
-        "ఫిర్యాదు ఎలా చేయాలి?",
+        "భారతదేశంలో పిల్లలకు విద్య ఉచితమా?",
         "భావ ప్రకటన స్వేచ్ఛ అంటే ఏమిటి?",
     ]
     for q in questions:

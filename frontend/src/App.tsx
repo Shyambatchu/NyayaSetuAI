@@ -37,7 +37,7 @@ type Message = {
   feedback?: FeedbackKind
 }
 
-type Chat = { id: string; sessionId: string | null; title: string; messages: Message[] }
+type Chat = { id: string; sessionId: string | null; title: string; messages: Message[]; lang: Lang }
 type ErrorKey = 'serverDown' | 'sendFailed' | 'rateLimited'
 
 class SessionExpiredError extends Error {}
@@ -224,7 +224,7 @@ export default function App() {
   function stashCurrent() {
     if (messages.length === 0) return
     const title = messages.find((m) => m.role === 'user')?.content ?? s.newChat
-    setHistory((prev) => [{ id: chatId, sessionId, title, messages }, ...prev.filter((c) => c.id !== chatId)])
+    setHistory((prev) => [{ id: chatId, sessionId, title, messages, lang }, ...prev.filter((c) => c.id !== chatId)])
   }
 
   function newChat() {
@@ -239,6 +239,14 @@ export default function App() {
     setSessionId(null) // triggers a fresh session
   }
 
+  // One conversation, one language: switching language mid-chat starts a fresh chat in
+  // the new language and keeps the previous one under "Recent chats".
+  function changeLanguage(next: Lang) {
+    if (next === lang) return
+    if (messages.length > 0) newChat()
+    setLang(next)
+  }
+
   function openChat(chat: Chat) {
     if (chat.id === chatId) {
       setNavOpen(false)
@@ -248,6 +256,7 @@ export default function App() {
     setChatId(chat.id)
     setMessages(chat.messages)
     setSessionId(chat.sessionId)
+    setLang(chat.lang) // a conversation reopens in the language it was held in
     setActiveAnswerId(null)
     setErrorKey(null)
     setNavOpen(false)
@@ -265,7 +274,7 @@ export default function App() {
 
   const recent: Chat[] = [
     ...(messages.length
-      ? [{ id: chatId, sessionId, title: messages.find((m) => m.role === 'user')?.content ?? '', messages }]
+      ? [{ id: chatId, sessionId, title: messages.find((m) => m.role === 'user')?.content ?? '', messages, lang }]
       : []),
     ...history.filter((c) => c.id !== chatId),
   ]
@@ -281,7 +290,8 @@ export default function App() {
           className={l.code === lang ? 'lang-option active' : 'lang-option'}
           aria-pressed={l.code === lang}
           aria-label={l.label}
-          onClick={() => setLang(l.code)}
+          onClick={() => changeLanguage(l.code)}
+          disabled={sending}
         >
           <span className="lang-long">{l.label}</span>
           <span className="lang-short" aria-hidden="true">

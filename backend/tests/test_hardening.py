@@ -138,7 +138,8 @@ def test_model_decline_text_is_not_shown(chat, providers):
             "citations": [],
         }
     )
-    r = chat("What does Article 21 of the Constitution protect?")
+    # A question that names no provision: the model's decline stands (fixed text).
+    r = chat("Can I express my opinions freely in India?")
     assert r["answer_status"] == "insufficient_sources"
     assert r["content"] == t("model_declined", "en")
     assert "7 years" not in r["content"]
@@ -432,3 +433,13 @@ def test_ai_answer_citing_only_repealed_law_still_shows_successor_and_note(chat,
     assert labels_[0].startswith("Section 420, Indian Penal Code")
     assert "Section 318(4), Bharatiya Nyaya Sanhita, 2023" in labels_
     assert "depends on when the conduct took place" in r["content"]
+
+
+def test_model_decline_of_named_provision_falls_back_to_quoting_it(chat, providers):
+    providers(gemini={"status": "insufficient_sources", "answer": "Not covered.", "citations": []})
+    r = chat("IPC की धारा 302 की जगह BNS में क्या आया?")
+    assert r["answer_status"] == "answered"
+    assert r["answer_mode"] == "official_quotation"
+    labels_ = [c["label"] for c in r["citations"]]
+    assert any("Section 302, Indian Penal Code" in x for x in labels_)
+    assert any("Section 103(1), Bharatiya Nyaya Sanhita" in x for x in labels_)

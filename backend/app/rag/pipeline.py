@@ -40,8 +40,9 @@ Rules:
   another language. Never quote the HEADING or the source label. Do not translate,
   change, shorten inside, or join quotations.
 - If a source is marked REPEALED, say so and, if a replacement is given, mention it.
-- If the SOURCES do not answer the question, set status to "insufficient_sources" and
-  say briefly what you could not find. Do not guess.
+- If at least one SOURCE is relevant to the question, set status to "answered": explain
+  what the relevant SOURCES say, and say plainly what they do not cover. Use
+  "insufficient_sources" only when none of the SOURCES is relevant. Never guess.
 - Do not state any number (years, days, amounts, section numbers) that is not in the
   SOURCES. Do not put words in quotation marks inside "answer" unless they are copied
   exactly from a source's TEXT.
@@ -233,6 +234,10 @@ async def answer_question(
         data = _parse_json(reply.text)
         if data is None:
             trace["validation"] = ["model reply was not JSON"]
+        elif data.get("status") == "insufficient_sources" and retrieval.explicit:
+            # The user named a provision and we have it: a model refusal here is a false
+            # decline, so quote that provision directly instead (always checked).
+            trace["validation"] = ["model declined an explicit reference; quoting sources"]
         elif data.get("status") == "insufficient_sources":
             # Model says the sources don't answer it: decline with our own fixed text.
             # The model's wording is not shown -- it is unvalidated and could still state

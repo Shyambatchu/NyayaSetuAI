@@ -121,6 +121,7 @@ class RetrievalResult:
     not_found: list[Reference] = field(default_factory=list)
     law_as_of: str = ""
     used_history: bool = False
+    explicit: bool = False  # the user named an Article/Section and it was found
 
 
 def load_acts() -> dict[str, Act]:
@@ -197,13 +198,20 @@ def parse_references(question: str) -> list[Reference]:
     for m in _ARTICLE.finditer(q):
         add("act-coi", m.group(1), m.group(0))
 
-    # Looser fallback for other word orders ("ipc ki section 302"): one act named,
-    # section numbers anywhere in the question.
+    # Looser fallback for other word orders ("ipc ki section 302", Hindi
+    # "IPC की धारा 302 की जगह BNS…"): pair each section number with the nearest act
+    # name, preferring one just before it.
     if not refs:
-        acts = {_act_for_alias(m.group(1)) for m in re.finditer(rf"\b({_ALIAS})\b", q)}
-        if len(acts) == 1:
-            act_id = acts.pop()
+        mentions = [(m.start(), _act_for_alias(m.group(1))) for m in re.finditer(rf"\b({_ALIAS})\b", q)]
+        if mentions:
             for m in re.finditer(rf"\b(?:section|sec\.?)\s*{_NUM}\b", q):
+                before = [(m.start() - pos, act) for pos, act in mentions if pos < m.start()]
+                after = [(pos - m.start(), act) for pos, act in mentions if pos > m.start()]
+                # a preceding act name wins unless it is much further away than a following one
+                if before and (not after or min(before)[0] <= 3 * min(after)[0]):
+                    act_id = min(before)[1]
+                else:
+                    act_id = min(after)[1]
                 add(act_id, m.group(1), m.group(0))
     return refs
 
@@ -440,6 +448,7 @@ async def retrieve(
         found = await lookup_reference(session, ref)
         if found:
             result.passages.extend(found)
+            result.explicit = True
         else:
             result.not_found.append(ref)
 
