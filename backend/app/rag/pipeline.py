@@ -132,6 +132,21 @@ def extractive_answer(
     return "\n\n".join(lines), cited, quotes
 
 
+def with_successors(passages: list[Passage], cited: list[int]) -> list[int]:
+    """A cited repealed provision always brings its replacement along (when retrieved),
+    so the user sees both the law at the time and the law now, even if the model only
+    cited one of them."""
+    out = list(cited)
+    by_label = {p.label: i for i, p in enumerate(passages, start=1)}
+    for n in cited:
+        p = passages[n - 1]
+        if p.effective_status == "repealed" and p.replaced_by:
+            succ = by_label.get(p.replaced_by)
+            if succ and succ not in out:
+                out.append(succ)
+    return out
+
+
 def historical_note(passages: list[Passage], cited: list[int], lang: str) -> str | None:
     """When an answer shows a repealed provision together with its replacement, say that
     the applicable law depends on when the conduct happened, and that the successor is
@@ -260,6 +275,7 @@ async def answer_question(
 
     if not_found_text:
         ans.content = f"{not_found_text}\n\n{ans.content}"
+    ans.cited = with_successors(passages, ans.cited)
     note = historical_note(passages, ans.cited, lang)
     if note:
         ans.content += f"\n\n{note}"

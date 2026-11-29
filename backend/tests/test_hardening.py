@@ -416,3 +416,19 @@ def test_historical_answer_explains_which_law_applies(chat):
 def test_current_law_answer_has_no_historical_note(chat):
     r = chat("What is the punishment for murder?")
     assert "depends on when the conduct took place" not in r["content"]
+
+
+def test_ai_answer_citing_only_repealed_law_still_shows_successor_and_note(chat, providers):
+    providers(
+        gemini={
+            "status": "answered",
+            "answer": "For cheating in March 2024, Section 420 of the Indian Penal Code applies [S1].",
+            "citations": [{"source": "S1", "quote": "Whoever cheats and thereby dishonestly induces"}],
+        }
+    )
+    r = chat("I was cheated in March 2024. Which law applies?")
+    assert r["answer_mode"] == "ai_explanation"
+    labels_ = [c["label"] for c in r["citations"]]
+    assert labels_[0].startswith("Section 420, Indian Penal Code")
+    assert "Section 318(4), Bharatiya Nyaya Sanhita, 2023" in labels_
+    assert "depends on when the conduct took place" in r["content"]
