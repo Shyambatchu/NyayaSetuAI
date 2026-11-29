@@ -24,7 +24,7 @@ Focused audit of the working application before the code freeze (2026-12-01 09:1
 | 16 | F | No answer feedback. | P1 | Fixed: Helpful / Not helpful / Wrong citation / Wrong explanation, stored in the existing `feedback` table (no schema change); only the owning session can rate |
 | 17 | A | The prompt did not forbid personal advice ("Will I win?"). | P1 | Fixed in the prompt. **Not testable without a live model.** The extractive fallback never gives advice. |
 | 18 | B | Source URLs were the India Code home page. | P1 | Fixed 2026-11-29: India Code moved to indiacode.gov.in; every source now links to its record there (BNS and Consumer Protection Act act pages, IPC and Constitution PDF records). |
-| 19 | B | All provision texts (18 after the trespass addition) are `needs_review` (entered from memory). | **P0 for credibility** | Partly done 2026-11-29: BNS 103(1), 318(4), 329(1), 329(3) and CPA 34(2), 35(1), 69(1) checked on India Code and marked verified; fixed BNS 329(1) punctuation, CPA 34(2)(b) "provided that", and a missing phrase in CPA 35(1)(b). Constitution and IPC (11) still open: India Code has them only as PDFs |
+| 19 | B | All provision texts (18 after the trespass addition) are `needs_review` (entered from memory). | **P0 for credibility** | Fixed 2026-11-29: All 18 checked word for word against India Code on 2026-11-29: BNS and Consumer Protection Act on its section pages, the Constitution (edition as on 10 September 2026) and the IPC from its official PDFs; all marked verified. Corrected BNS 329(1) punctuation, CPA 34(2)(b) "provided that", and a missing phrase in CPA 35(1)(b) |
 | 20 | D | Live test with real keys: Groq answered 404 for `llama-3.3-70b-versatile` (not available on a free account); `gemini-flash-latest` was overloaded (503). Gemini Flash-Lite also quoted section headings, which the validator rightly rejected. | P0 | Fixed: `gemini-flash-lite-latest` primary, `openai/gpt-oss-120b` fallback, both checked live in JSON mode; prompt says never quote the heading (10/10 valid quotations on 5 demo questions) |
 | 21 | E | Chat content is kept with no retention job (guest expiry not enforced). Mitigated on Render, where the database resets on restart. | P2 | Documented |
 | 22 | C | "Section 302" with no act named is declined, not asked about. Questions naming two articles work. | P2 | Documented |
@@ -86,6 +86,6 @@ Also checked in the browser on desktop and at 375 px: answer label, quotation bl
 
 1. The deploy isn't done; CORS_ORIGINS must be set to the Pages URL, or the browser blocks every request.
 2. The `gemini-flash-latest` alias and the Groq model are unconfirmed until one live call succeeds.
-3. Unverified legal texts, shown as "pending legal review" in the UI.
+3. ~~Unverified legal texts.~~ All 18 checked against India Code on 2026-11-29.
 4. Render cold start (about 50 s); send a warm-up message before demoing.
 5. Voice depends on the hall's noise and the browser; typing is the fallback.

@@ -37,7 +37,7 @@ Likelihood and impact: High, Medium, Low. Scores are judgement calls.
 | R-30 | Clause segmentation fails on unusual formats, or evidence misses text in poor scans | Medium | Medium | Fallbacks, warnings, dropped findings | AI engineer |
 | R-31 | Curated judgment links wrongly describe a case's relation | Medium | High | Human review; `mentions` used when in doubt; no treatment claims | Data lead |
 | R-22 | Free hosting limits break the future deployment | Medium | Low | Addressed in [24](../infrastructure/24-deployment-guide-future.md); no action now | TBD |
-| R-32 | **Demo corpus texts were entered from memory**, not copied from the official source | Medium | High | Each provision shows "Text pending legal review" until checked word for word against India Code. On 2026-11-29 the 4 BNS and 3 Consumer Protection Act texts were checked and corrected (3 had wording errors); the 7 Constitution and 4 IPC texts are still pending ([32 §3](32-implementation-status.md#3-not-done-yet-needed-for-submission)) | Solo developer |
+| R-32 | **Demo corpus texts were entered from memory**, not copied from the official source | Medium | High | **Closed 2026-11-29.** All 18 checked word for word against India Code on 2026-11-29: BNS and Consumer Protection Act on its section pages, the Constitution (edition as on 10 September 2026) and the IPC from its official PDFs. Three texts had wording errors (BNS 329(1), CPA 34(2), CPA 35(1)) and were corrected. A new provision stays "Text pending legal review" until it is checked the same way | Solo developer |
 | R-33 | Keyword-only retrieval misses questions phrased in unexpected words | Medium | Medium | Plain-language search terms for each provision; declines rather than guesses; vector search planned | Solo developer |
 | R-34 | Render free tier sleeps (cold start of about 50 s) and resets the database on restart | High | Medium | Corpus reloaded at startup; the UI creates a new session automatically; warm-up message before the demo; optional uptime ping | Presenter |
 | R-35 | Voice audio is processed by the browser vendor (Google in Chrome) | Medium | Low | Disclosed in the mic tooltip; voice is optional | Frontend |
@@ -51,7 +51,7 @@ Likelihood and impact: High, Medium, Low. Scores are judgement calls.
 5. Amendments are updated by humans and may lag.
 6. English is the fully supported language. Hindi and Telugu are **beta**: machine-translated, not yet reviewed by native speakers, and they can contain errors. The official English text is always shown and prevails.
 7. Voice is **input only**: the browser's speech recognition, in Chrome, Edge and Safari. Answers are not read aloud.
-18. The demo library covers 18 provisions. 7 of its texts are checked against India Code, 11 are still pending, and anything outside it is declined.
+18. The demo library covers 18 provisions. All 18 texts are checked word for word against India Code, and anything outside the library is declined.
 8. OCR can misread documents, especially in poor scans or Indic scripts.
 9. Transitional law is complex, and answers crossing old and new law are necessarily cautious.
 10. Accuracy targets are targets until measured.
