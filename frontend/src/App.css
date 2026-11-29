@@ -182,6 +182,36 @@ button:disabled {
   color: rgba(232, 237, 245, 0.6);
 }
 
+.sidebar-note {
+  margin: 6px 0 0;
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(232, 237, 245, 0.55);
+}
+
+.clear-chats {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: rgba(232, 237, 245, 0.75);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.clear-chats:hover,
+.clear-chats:focus-visible {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
 .recent-list,
 .topic-list {
   list-style: none;

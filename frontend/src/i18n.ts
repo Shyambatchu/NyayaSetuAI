@@ -41,6 +41,9 @@ type Strings = {
   newChat: string
   recentChats: string
   noRecent: string
+  savedNote: string
+  clearChats: string
+  clearConfirm: string
   menu: string
   closeMenu: string
   you: string
@@ -118,7 +121,10 @@ const en: Strings = {
   viewSources: 'Sources',
   newChat: 'New chat',
   recentChats: 'Recent chats',
-  noRecent: 'Your conversations from this visit appear here.',
+  noRecent: 'Your conversations appear here.',
+  savedNote: 'Saved only on this device for 7 days (last 10 chats).',
+  clearChats: 'Clear chats',
+  clearConfirm: 'Delete all saved chats from this device? This cannot be undone.',
   menu: 'Open menu',
   closeMenu: 'Close menu',
   you: 'You',
@@ -201,7 +207,10 @@ const hi: Strings = {
   viewSources: 'स्रोत',
   newChat: 'नई बातचीत',
   recentChats: 'हाल की बातचीत',
-  noRecent: 'इस बार की आपकी बातचीत यहाँ दिखेगी।',
+  noRecent: 'आपकी बातचीत यहाँ दिखेगी।',
+  savedNote: 'सिर्फ़ इसी डिवाइस पर 7 दिन तक सहेजी जाती है (पिछली 10 बातचीत)।',
+  clearChats: 'बातचीत मिटाएँ',
+  clearConfirm: 'इस डिवाइस से सहेजी गई सारी बातचीत मिटा दें? यह वापस नहीं होगा।',
   menu: 'मेनू खोलें',
   closeMenu: 'मेनू बंद करें',
   you: 'आप',
@@ -284,7 +293,10 @@ const te: Strings = {
   viewSources: 'మూలాలు',
   newChat: 'కొత్త సంభాషణ',
   recentChats: 'ఇటీవలి సంభాషణలు',
-  noRecent: 'ఈసారి మీ సంభాషణలు ఇక్కడ కనిపిస్తాయి.',
+  noRecent: 'మీ సంభాషణలు ఇక్కడ కనిపిస్తాయి.',
+  savedNote: 'ఈ పరికరంలో మాత్రమే 7 రోజులు సేవ్ అవుతాయి (చివరి 10 సంభాషణలు).',
+  clearChats: 'సంభాషణలు తొలగించు',
+  clearConfirm: 'ఈ పరికరంలో సేవ్ అయిన అన్ని సంభాషణలను తొలగించాలా? దీన్ని తిరిగి పొందలేరు.',
   menu: 'మెనూ తెరవండి',
   closeMenu: 'మెనూ మూసివేయండి',
   you: 'మీరు',

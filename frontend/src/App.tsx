@@ -21,8 +21,9 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000
 const APP_NAME = import.meta.env.VITE_APP_NAME ?? 'VidhiVerse AI'
 const APP_TAGLINE = import.meta.env.VITE_APP_TAGLINE ?? 'Understand Law. Access Justice.'
 const LANG_STORAGE_KEY = 'vidhiverse_lang'
-// Older builds kept the chat session across reloads, so follow-ups silently used a
-// conversation that was no longer on screen. Every page load starts fresh.
+// Older builds kept only the server session across reloads, so follow-ups silently used a
+// conversation that was no longer on screen. Now the whole chat is restored with it (see
+// loadChats), and this old key is removed.
 const LEGACY_SESSION_KEY = 'vidhiverse_session_id'
 // Wide screens show full citation cards in a side panel; narrower ones show them inline.
 const WIDE_QUERY = '(min-width: 1280px)'
@@ -47,8 +48,55 @@ type Message = {
   feedback?: FeedbackKind
 }
 
-type Chat = { id: string; sessionId: string | null; title: string; messages: Message[]; lang: Lang }
+type Chat = { id: string; sessionId: string | null; title: string; messages: Message[]; lang: Lang; updatedAt: number }
 type ErrorKey = 'serverDown' | 'sendFailed' | 'rateLimited'
+
+// Chats survive a page refresh, but only in this browser's own storage, and only for a
+// short while: legal questions can be personal and phones are often shared.
+const CHATS_KEY = 'vidhiverse_chats_v1'
+const MAX_SAVED_CHATS = 10
+const KEEP_MS = 7 * 24 * 60 * 60 * 1000
+
+type SavedChats = { currentId: string | null; chats: Chat[] }
+
+function isChat(c: unknown): c is Chat {
+  const x = c as Chat
+  return !!x && typeof x.id === 'string' && Array.isArray(x.messages) && typeof x.updatedAt === 'number'
+    && (['en', 'hi', 'te'] as string[]).includes(x.lang)
+}
+
+function loadChats(): { current: Chat | null; history: Chat[] } {
+  try {
+    const raw = localStorage.getItem(CHATS_KEY)
+    if (!raw) return { current: null, history: [] }
+    const saved = JSON.parse(raw) as SavedChats
+    const cutoff = Date.now() - KEEP_MS
+    const chats = (Array.isArray(saved.chats) ? saved.chats : [])
+      .filter(isChat)
+      .filter((c) => c.updatedAt >= cutoff)
+      .map((c) => {
+        // A question still waiting for its answer when the page closed is dropped.
+        const messages = c.messages.at(-1)?.role === 'user' ? c.messages.slice(0, -1) : c.messages
+        return { ...c, messages }
+      })
+      .filter((c) => c.messages.length > 0)
+      .slice(0, MAX_SAVED_CHATS)
+    const current = chats.find((c) => c.id === saved.currentId) ?? null
+    return { current, history: chats.filter((c) => c !== current) }
+  } catch {
+    return { current: null, history: [] }
+  }
+}
+
+function saveChats(currentId: string, chats: Chat[]) {
+  try {
+    const keep = chats.filter((c) => c.messages.length > 0).slice(0, MAX_SAVED_CHATS)
+    if (keep.length === 0) localStorage.removeItem(CHATS_KEY)
+    else localStorage.setItem(CHATS_KEY, JSON.stringify({ currentId, chats: keep } satisfies SavedChats))
+  } catch {
+    // storage full or unavailable: chats simply aren't kept
+  }
+}
 
 class SessionExpiredError extends Error {}
 class RateLimitedError extends Error {}
@@ -105,11 +153,13 @@ function useMediaQuery(query: string) {
 }
 
 export default function App() {
-  const [lang, setLang] = useState<Lang>(initialLang)
-  const [sessionId, setSessionId] = useState<string | null>(null)
-  const [chatId, setChatId] = useState<string>(newChatId)
-  const [messages, setMessages] = useState<Message[]>([])
-  const [history, setHistory] = useState<Chat[]>([])
+  const [boot] = useState(loadChats)
+  const [lang, setLang] = useState<Lang>(() => boot.current?.lang ?? initialLang())
+  const [sessionId, setSessionId] = useState<string | null>(boot.current?.sessionId ?? null)
+  const [chatId, setChatId] = useState<string>(() => boot.current?.id ?? newChatId())
+  const [messages, setMessages] = useState<Message[]>(boot.current?.messages ?? [])
+  const [history, setHistory] = useState<Chat[]>(boot.history)
+  const [updatedAt, setUpdatedAt] = useState<number>(boot.current?.updatedAt ?? Date.now())
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
   const [errorKey, setErrorKey] = useState<ErrorKey | null>(null)
@@ -219,6 +269,7 @@ export default function App() {
         },
       ])
       setActiveAnswerId(reply.citations?.length ? reply.id : null)
+      setUpdatedAt(Date.now())
       if (autoRead) {
         // After the answer is on screen, and outside the send logic: a speech problem
         // can never turn a delivered answer into "could not be sent".
@@ -256,7 +307,7 @@ export default function App() {
   function stashCurrent() {
     if (messages.length === 0) return
     const title = messages.find((m) => m.role === 'user')?.content ?? s.newChat
-    setHistory((prev) => [{ id: chatId, sessionId, title, messages, lang }, ...prev.filter((c) => c.id !== chatId)])
+    setHistory((prev) => [{ id: chatId, sessionId, title, messages, lang, updatedAt }, ...prev.filter((c) => c.id !== chatId)])
   }
 
   function newChat() {
@@ -264,6 +315,7 @@ export default function App() {
     stashCurrent()
     setChatId(newChatId())
     setMessages([])
+    setUpdatedAt(Date.now())
     setActiveAnswerId(null)
     setErrorKey(null)
     setFailedQuestion(null)
@@ -290,6 +342,7 @@ export default function App() {
     setChatId(chat.id)
     setMessages(chat.messages)
     setSessionId(chat.sessionId)
+    setUpdatedAt(chat.updatedAt)
     setLang(chat.lang) // a conversation reopens in the language it was held in
     setActiveAnswerId(null)
     setErrorKey(null)
@@ -308,10 +361,35 @@ export default function App() {
 
   const recent: Chat[] = [
     ...(messages.length
-      ? [{ id: chatId, sessionId, title: messages.find((m) => m.role === 'user')?.content ?? '', messages, lang }]
+      ? [{ id: chatId, sessionId, title: messages.find((m) => m.role === 'user')?.content ?? '', messages, lang, updatedAt }]
       : []),
     ...history.filter((c) => c.id !== chatId),
   ]
+
+  useEffect(() => {
+    saveChats(chatId, recent)
+    // recent is derived from exactly these values.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chatId, messages, history, sessionId, lang, updatedAt])
+
+  function clearChats() {
+    if (!window.confirm(s.clearConfirm)) return
+    voice.stop()
+    setHistory([])
+    setChatId(newChatId())
+    setMessages([])
+    setUpdatedAt(Date.now())
+    setActiveAnswerId(null)
+    setErrorKey(null)
+    setFailedQuestion(null)
+    setNavOpen(false)
+    setSessionId(null)
+    try {
+      localStorage.removeItem(CHATS_KEY)
+    } catch {
+      // storage unavailable
+    }
+  }
 
   const inWelcome = messages.length === 0 && !sending
 
@@ -375,6 +453,13 @@ export default function App() {
                 </li>
               ))}
             </ul>
+          )}
+          <p className="sidebar-note">{s.savedNote}</p>
+          {recent.length > 0 && (
+            <button type="button" className="clear-chats" onClick={clearChats} disabled={sending}>
+              <Icon name="close" size={16} />
+              {s.clearChats}
+            </button>
           )}
         </nav>
 
