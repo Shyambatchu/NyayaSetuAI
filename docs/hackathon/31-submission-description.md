@@ -37,7 +37,7 @@ People in India often can't get a lawyer for a first question, and general-purpo
 **Stack:** FastAPI, SQLite (FTS5, sqlite-vec ready), React + TypeScript (Vite), the browser's speech recognition, Gemini API, Groq. Deployed on Render (API) and Cloudflare Pages (UI). There is an automated test suite for the validator, retrieval and the main demo scenarios.
 
 ### Current scope and honest limits
-- The demo library is small: selected fundamental rights in the Constitution; IPC 302/420 with their BNS replacements; and filing provisions of the Consumer Protection Act, 2019. Everything else is declined by design.
+- The demo library is small: selected fundamental rights in the Constitution; IPC 302/420/441/447 (murder, cheating, criminal trespass) with their BNS replacements; and filing provisions of the Consumer Protection Act, 2019. Everything else is declined by design.
 - Provision texts are marked "pending legal review" in the UI until checked against India Code. No lawyer has reviewed the answers.
 - Hindi and Telugu are beta: machine-translated and not yet reviewed by native speakers. Voice input depends on the browser (best in Chrome on Android), and Chrome sends the audio to Google to convert it to text.
 - Chat history on the free demo server resets when it restarts.

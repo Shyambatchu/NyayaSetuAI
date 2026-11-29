@@ -15,8 +15,6 @@ def labels(reply):
         # Telugu, spoken: same question (money recovery / insolvency petition)
         "కొంతమంది నా దగ్గర డబ్బులు తీసుకొని తర్వాత నేను డబ్బులు అడిగినప్పుడు ఆ డబ్బులు తిరిగి ఇవ్వకుండా "
         "ఐపీ పెట్టారు నేను వాళ్ళ దగ్గర నుంచి డబ్బులు ఎలా రాబట్టగలను ఆ న్యాయపరమైన గా ఎలానేమో వారిని ఇవ్వగలను",
-        # Telugu, spoken: land encroachment (not in the library)
-        "ఒక వ్యక్తి తప్పుడుగా నా స్థలంలో ఆక్రమించాడు దీనినేను అలాగా ఎదుర్కోవాలి",
     ],
 )
 def test_out_of_library_questions_decline_with_legal_aid_pointer(chat, question):
@@ -34,4 +32,9 @@ def test_procedure_word_does_not_pull_in_article_21():
 
 def test_real_procedure_questions_still_work(chat):
     r = chat("Can the police arrest me without telling me the grounds?")
+    assert any("Article 22" in x for x in labels(r))
+
+
+def test_hours_question_still_finds_article_22(chat):
+    r = chat("Can the police keep me for more than 24 hours without a magistrate?")
     assert any("Article 22" in x for x in labels(r))

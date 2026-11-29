@@ -41,7 +41,8 @@ STOPWORDS = set(
     say tell told ask asked going come came file files filed filing case cases help problem
     problems issue issues matter matters rule rules process procedure steps step apply
     against towards regarding among between before after during because while proceed proceeds
-    proceeding proceedings procedure procedures legally lawfully someone somebody money""".split()
+    proceeding proceedings procedure procedures legally lawfully someone somebody money
+    month months week weeks minute minutes today yesterday tomorrow ago""".split()
 )
 
 # A question with nothing searchable of its own only borrows the previous question's

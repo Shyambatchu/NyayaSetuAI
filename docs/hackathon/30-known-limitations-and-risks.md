@@ -51,7 +51,7 @@ Likelihood and impact: High, Medium, Low. Scores are judgement calls.
 5. Amendments are updated by humans and may lag.
 6. English is the fully supported language. Hindi and Telugu are **beta**: machine-translated, not yet reviewed by native speakers, and they can contain errors. The official English text is always shown and prevails.
 7. Voice is **input only**: the browser's speech recognition, in Chrome, Edge and Safari. Answers are not read aloud.
-18. The demo library covers 14 provisions. Its texts are pending verification against India Code, and anything outside it is declined.
+18. The demo library covers 18 provisions. Its texts are pending verification against India Code, and anything outside it is declined.
 8. OCR can misread documents, especially in poor scans or Indic scripts.
 9. Transitional law is complex, and answers crossing old and new law are necessarily cautious.
 10. Accuracy targets are targets until measured.

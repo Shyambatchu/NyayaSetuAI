@@ -32,7 +32,7 @@ def test_schema_and_corpus_load_without_sqlite_vec(tmp_path, monkeypatch):
     monkeypatch.setattr(apply_mod, "try_load_vec", lambda conn: False)
     db = tmp_path / "noext.db"
     apply_mod.apply_schema(db)
-    assert load_corpus(db) == 14
+    assert load_corpus(db) == 18
 
     conn = sqlite3.connect(db)
     tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}

@@ -229,6 +229,54 @@
       "text": "(4) Whoever cheats and thereby dishonestly induces the person deceived to deliver any property to any person, or to make, alter or destroy the whole or any part of a valuable security, or anything which is signed or sealed, and which is capable of being converted into a valuable security, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine."
     },
     {
+      "id": "sec-ipc-441",
+      "act_id": "act-ipc",
+      "number": "441",
+      "sort_key": 441,
+      "heading": "Criminal trespass",
+      "valid_from": "1862-01-01",
+      "valid_to": "2024-06-30",
+      "effective_status": "repealed",
+      "keywords": "trespass trespassed trespassing encroach encroached encroachment occupied occupy occupation entered enter land plot site house premises possession intimidate annoy neighbour illegally unlawfully",
+      "text": "Whoever enters into or upon property in the possession of another with intent to commit an offence or to intimidate, insult or annoy any person in possession of such property, or having lawfully entered into or upon such property, unlawfully remains there with intent thereby to intimidate, insult or annoy any such person, or with intent to commit an offence, is said to commit \"criminal trespass\"."
+    },
+    {
+      "id": "sec-ipc-447",
+      "act_id": "act-ipc",
+      "number": "447",
+      "sort_key": 447,
+      "heading": "Punishment for criminal trespass",
+      "valid_from": "1862-01-01",
+      "valid_to": "2024-06-30",
+      "effective_status": "repealed",
+      "keywords": "trespass trespassing encroach encroachment occupied land plot house punishment",
+      "text": "Whoever commits criminal trespass shall be punished with imprisonment of either description for a term which may extend to three months, or with fine which may extend to five hundred rupees, or with both."
+    },
+    {
+      "id": "sec-bns-329-1",
+      "act_id": "act-bns",
+      "number": "329",
+      "subsection": "(1)",
+      "sort_key": 329,
+      "heading": "Criminal trespass",
+      "valid_from": "2024-07-01",
+      "effective_status": "in_force",
+      "keywords": "trespass trespassed trespassing encroach encroached encroachment occupied occupy occupation entered enter land plot site house premises possession intimidate annoy neighbour illegally unlawfully",
+      "text": "(1) Whoever enters into or upon property in the possession of another with intent to commit an offence or to intimidate, insult or annoy any person in possession of such property; or having lawfully entered into or upon such property, unlawfully remains there with intent thereby to intimidate, insult or annoy any such person or with intent to commit an offence, is said to commit criminal trespass."
+    },
+    {
+      "id": "sec-bns-329-3",
+      "act_id": "act-bns",
+      "number": "329",
+      "subsection": "(3)",
+      "sort_key": 329,
+      "heading": "Punishment for criminal trespass",
+      "valid_from": "2024-07-01",
+      "effective_status": "in_force",
+      "keywords": "trespass trespassing encroach encroachment occupied land plot house punishment",
+      "text": "(3) Whoever commits criminal trespass shall be punished with imprisonment of either description for a term which may extend to three months, or with fine which may extend to five thousand rupees, or with both."
+    },
+    {
       "id": "sec-cpa-34-2",
       "act_id": "act-cpa",
       "number": "34",
@@ -279,6 +327,20 @@
       "new_section_id": "sec-bns-318-4",
       "relation": "equivalent",
       "note": "IPC 420 corresponds to BNS 318(4). Similar wording does not guarantee identical legal effect."
+    },
+    {
+      "id": "conc-ipc441-bns329-1",
+      "old_section_id": "sec-ipc-441",
+      "new_section_id": "sec-bns-329-1",
+      "relation": "equivalent",
+      "note": "IPC 441 (definition of criminal trespass) corresponds to BNS 329(1)."
+    },
+    {
+      "id": "conc-ipc447-bns329-3",
+      "old_section_id": "sec-ipc-447",
+      "new_section_id": "sec-bns-329-3",
+      "relation": "partial",
+      "note": "IPC 447 corresponds to BNS 329(3); the maximum fine differs (Rs 500 under the IPC, Rs 5,000 under the BNS)."
     }
   ]
 }

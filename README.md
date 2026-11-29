@@ -27,7 +27,7 @@ Built for the AI for Lawyers Hackathon 2026, **PS-02 – Access to Justice: Lega
 - **It declines rather than guesses.** "BNS Section 999" gets "the BNS ends at Section 358", and the refusal holds even if the user asks it to ignore its rules.
 - **The law as of a date:** "cheated in March 2024" uses the IPC, not the BNS.
 - **No sign-up.** It works on mobile and still answers without an LLM key, by quoting the sources.
-- **Library:** 14 provisions from the Constitution, IPC/BNS and the Consumer Protection Act, 2019.
+- **Library:** 18 provisions from the Constitution, IPC/BNS (murder, cheating, criminal trespass) and the Consumer Protection Act, 2019.
 
 Run it: [docs/hackathon/32-implementation-status.md §5](docs/hackathon/32-implementation-status.md#5-how-to-run-locally).
 

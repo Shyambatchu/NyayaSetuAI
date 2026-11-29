@@ -9,7 +9,7 @@ The documents in `product/` and `technical/` describe the **full product vision*
 | Area | What exists | Where |
 |---|---|---|
 | Guest chat | No sign-up; anonymous guest user + chat session created on first visit; session re-created automatically if the free server's database was reset | `backend/app/api/v1/chat.py`, `frontend/src/App.tsx` |
-| Demo corpus | 14 provisions: Constitution Arts 14, 19(1), 19(2), 21, 21A, 22(1)–(2), 32(1); IPC 302, 420 (repealed 2024-07-01) mapped to BNS 103(1), 318(4); Consumer Protection Act, 2019 ss. 34(2), 35(1), 69(1). Upserted at every startup | `database/seeds/corpus.json`, `load_corpus.py` |
+| Demo corpus | 18 provisions: Constitution Arts 14, 19(1), 19(2), 21, 21A, 22(1)–(2), 32(1); IPC 302, 420, 441, 447 (repealed 2024-07-01) mapped to BNS 103(1), 318(4), 329(1), 329(3); Consumer Protection Act, 2019 ss. 34(2), 35(1), 69(1). Upserted at every startup | `database/seeds/corpus.json`, `load_corpus.py` |
 | Retrieval | (1) Explicit references ("Article 21", "IPC 302", "धारा 302", "ఆర్టికల్ 21") looked up directly; unknown or out-of-range provisions declined ("BNS ends at Section 358"). (2) SQLite FTS5 keyword search for English questions. (3) Per-provision Hindi/Telugu search terms for native-script questions. Filtered by "law as of" date parsed from the question. Repealed provisions shown with their replacement. Follow-ups reuse the previous question's sources | `backend/app/rag/retrieval.py`, `database/seeds/corpus_i18n.json` |
 | Generation | Gemini (primary) → Groq/Llama (fallback) via REST; JSON answer with `[S1]` markers and an exact quotation per cited source | `backend/app/rag/llm.py`, `pipeline.py` |
 | Citation validator | Every quotation must appear word-for-word (normalised) in the cited provision's official text; any failure discards the model answer and falls back to direct quotation of the sources. No LLM key → the same extractive answer | `backend/app/rag/validator.py` |
@@ -40,7 +40,7 @@ The documents in `product/` and `technical/` describe the **full product vision*
 
 1. Deploy to Render + Cloudflare Pages and smoke-test the live link ([29 §0](29-development-roadmap.md)).
 2. Add `LLM_API_KEY` (Gemini) and confirm one real model answer; confirm the model name is still served.
-3. Verify the 14 provision texts word-for-word against India Code; set `validation_status: verified`, real `source_url` and `last_verified_at`.
+3. Verify the 18 provision texts word-for-word against India Code; set `validation_status: verified`, real `source_url` and `last_verified_at`.
 4. Native-speaker review of Hindi/Telugu UI strings, answer texts and search terms.
 5. Fill the demo URL into [31](31-submission-description.md), submit from the team page.
 6. Backup screen recording; two rehearsals on the deployed link; test voice on an Android phone in Chrome.
