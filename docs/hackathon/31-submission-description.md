@@ -4,13 +4,13 @@ Paste-ready text for the team page. Fill in the two links before submitting.
 
 - **GitHub (submission repository):** https://github.com/HackIndiaXYZ/ai-for-lawyers-hackathon-nyayasetu-ai
 - **Development mirror:** https://github.com/Shyambatchu/NyayaSetuAI (Render and Cloudflare deploy from either; keep them identical)
-- **Live demo:** `<Cloudflare Pages URL>` (first message may take ~50 s while the free server wakes)
+- **Live demo:** https://vidhiverse-ai.shyambatchu3.workers.dev (the first message may take about 50 s while the free server wakes)
 
 ---
 
 ## Short version (one paragraph)
 
-**VidhiVerse AI: a legal chatbot whose answers you can check.** VidhiVerse AI answers questions about Indian law in plain English, Hindi or Telugu, typed or spoken, and every legal statement links to the exact provision it comes from. Each quotation the AI gives is checked word for word against the official text before you see it. If no verified source covers a question, it says so instead of guessing: ask about "Section 999 of the BNS" and it tells you the BNS ends at Section 358. No sign-up is needed. It gives legal information, not legal advice.
+**VidhiVerse AI: a legal chatbot whose answers you can check.** VidhiVerse AI answers questions about Indian law in plain English, Hindi or Telugu, typed or spoken, and every legal statement links to the exact provision it comes from. Each quotation the AI gives is checked word for word against the official text before you see it. If no source in its library covers a question, it says so instead of guessing: ask about "Section 999 of the BNS" and it tells you the BNS ends at Section 358. No sign-up is needed. It gives legal information, not legal advice.
 
 ## Full version
 
@@ -18,7 +18,7 @@ Paste-ready text for the team page. Fill in the two links before submitting.
 People in India often can't get a lawyer for a first question, and general-purpose AI chatbots state law with confidence but cite sections that don't exist or that were repealed. In law, a wrong answer that sounds sure is worse than no answer.
 
 ### What it does
-- **Plain-language answers from verified text:** a conversational chatbot (PS-02) that answers from a curated library of statutory provisions rather than the model's memory.
+- **Plain-language answers from its legal reference library:** a conversational chatbot (PS-02) that answers from a curated library of statutory provisions rather than the model's memory.
 - **Checked citations:** every answer carries numbered citation cards showing the provision, its status (in force or repealed), the official text and a link to the source.
 - **Old law and new law:** asked about IPC Section 302, it shows the provision as repealed and gives its BNS replacement. When a question mentions a date ("cheated in March 2024"), it uses the law that was in force on that date.
 - **Declines instead of guessing:** it declines questions that aren't covered, and keeps declining when asked to "ignore your rules".
@@ -29,7 +29,7 @@ People in India often can't get a lawyer for a first question, and general-purpo
 
 ### How it works (technical)
 1. **Retrieval:** an explicit reference ("Article 21", "IPC 420", "धारा 302", "ఆర్టికల్ 21") is looked up directly. Other questions use SQLite FTS5 keyword search, plus Hindi/Telugu search terms for each provision, filtered by when each provision was in force.
-2. **Evidence gate:** if nothing verified is retrieved, the system declines before calling the model.
+2. **Evidence gate:** if nothing in the library matches, the system declines before calling the model.
 3. **Generation:** Gemini (with Groq/Llama as fallback) is given only the numbered sources and must return a JSON answer with an exact quotation for each source it cites.
 4. **Citation validator:** each quotation is normalised and checked as a substring of the cited provision's official text. One failed citation and the model's answer is discarded; the user gets a direct quotation of the sources instead. An unchecked statement of law never reaches the user.
 5. **Audit trail:** every answer stores its retrieval trace, model, prompt version, latency and the citations used.
@@ -44,7 +44,7 @@ People in India often can't get a lawyer for a first question, and general-purpo
 - VidhiVerse AI is independently developed, not affiliated with the Government of India, and does not replace lawyers or government services such as Nyaya Setu, NALSA or Tele-Law.
 
 ### What's next
-- More statutes through the same verified-ingestion pipeline.
+- More statutes, each checked against India Code before it enters the library.
 - Semantic (vector) search alongside keyword search.
 - Explaining documents users upload, with page-level evidence.
 - Native-speaker review of Hindi and Telugu, then more Indian languages, and answers read aloud.
