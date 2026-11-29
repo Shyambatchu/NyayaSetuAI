@@ -1,7 +1,6 @@
 import { Fragment, useState } from 'react'
-import type { STRINGS } from '../i18n'
-
-type Strings = (typeof STRINGS)['en']
+import type { UiStrings } from '../i18n'
+import { Icon } from './Icons'
 
 export type Citation = {
   marker: string
@@ -21,16 +20,28 @@ export type Citation = {
 
 const MARKER = /\[(S\d+)\]/g
 
-/** Answer text with [S1] markers turned into small links to their citation card. */
-export function AnswerText({ content, messageId }: { content: string; messageId: string }) {
+/** Answer text with [S1] markers turned into small buttons that open their source. */
+export function AnswerText({
+  content,
+  onMarker,
+}: {
+  content: string
+  onMarker: (marker: string) => void
+}) {
   const parts = content.split(MARKER)
   return (
     <>
       {parts.map((part, i) =>
         i % 2 === 1 ? (
-          <a key={i} className="cite-marker" href={`#cite-${messageId}-${part}`}>
+          <button
+            key={i}
+            type="button"
+            className="cite-marker"
+            onClick={() => onMarker(part)}
+            aria-label={`Source ${part.slice(1)}`}
+          >
             {part.slice(1)}
-          </a>
+          </button>
         ) : (
           <Fragment key={i}>{part}</Fragment>
         ),
@@ -39,33 +50,51 @@ export function AnswerText({ content, messageId }: { content: string; messageId:
   )
 }
 
-function CitationCard({ citation, messageId, s }: { citation: Citation; messageId: string; s: Strings }) {
-  const [open, setOpen] = useState(false)
+function Badges({ citation, s }: { citation: Citation; s: UiStrings }) {
   const repealed = citation.effective_status === 'repealed'
   const verified = citation.validation_status === 'verified'
-
   return (
-    <li className="citation-card" id={`cite-${messageId}-${citation.marker}`}>
+    <div className="badges">
+      {repealed ? (
+        <span className="badge badge-repealed">{s.repealed(citation.valid_to)}</span>
+      ) : (
+        <span className="badge badge-inforce">{s.inForceSince(citation.valid_from)}</span>
+      )}
+      {/* Never say "verified" unless the stored text really has been checked. */}
+      {verified ? (
+        <span className="badge badge-verified">{s.verified(citation.last_verified_at?.slice(0, 10) ?? null)}</span>
+      ) : (
+        <span className="badge badge-pending">{s.pendingReview}</span>
+      )}
+    </div>
+  )
+}
+
+export function CitationCard({
+  citation,
+  domId,
+  s,
+  highlighted = false,
+}: {
+  citation: Citation
+  domId: string
+  s: UiStrings
+  highlighted?: boolean
+}) {
+  const [open, setOpen] = useState(false)
+  return (
+    <li className={highlighted ? 'citation-card highlighted' : 'citation-card'} id={domId}>
       <div className="citation-head">
-        <span className="citation-marker">{citation.marker.slice(1)}</span>
+        <span className="citation-marker" aria-hidden="true">
+          {citation.marker.slice(1)}
+        </span>
         <div className="citation-title" lang="en">
           <strong>{citation.label}</strong>
           {citation.heading && <span className="citation-heading">{citation.heading}</span>}
         </div>
       </div>
 
-      <div className="citation-badges">
-        {repealed ? (
-          <span className="badge badge-repealed">{s.repealed(citation.valid_to)}</span>
-        ) : (
-          <span className="badge badge-inforce">{s.inForceSince(citation.valid_from)}</span>
-        )}
-        {verified ? (
-          <span className="badge badge-verified">{s.verified(citation.last_verified_at?.slice(0, 10) ?? null)}</span>
-        ) : (
-          <span className="badge badge-pending">{s.pendingReview}</span>
-        )}
-      </div>
+      <Badges citation={citation} s={s} />
 
       {citation.quote && (
         <figure className="citation-quote">
@@ -80,37 +109,74 @@ function CitationCard({ citation, messageId, s }: { citation: Citation; messageI
         </p>
       )}
 
-      <button type="button" className="citation-toggle" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
-        {open ? s.hideText : s.showText}
-      </button>
+      <div className="citation-actions">
+        <button type="button" className="text-button" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
+          <span className={open ? 'chevron open' : 'chevron'}>
+            <Icon name="chevron" size={16} />
+          </span>
+          {open ? s.hideText : s.showText}
+        </button>
+        <a className="text-button" href={citation.source_url} target="_blank" rel="noreferrer">
+          {s.officialSource}
+          <Icon name="external" size={14} />
+        </a>
+      </div>
       {open && (
         <blockquote className="citation-text" lang="en">
           {citation.text}
         </blockquote>
       )}
-
-      <a className="citation-source" href={citation.source_url} target="_blank" rel="noreferrer">
-        {s.officialSource} ↗
-      </a>
     </li>
   )
 }
 
 export function CitationList({
   citations,
-  messageId,
-  strings,
+  idPrefix,
+  s,
+  highlight,
 }: {
   citations: Citation[]
-  messageId: string
-  strings: Strings
+  idPrefix: string
+  s: UiStrings
+  highlight?: string | null
 }) {
   if (citations.length === 0) return null
   return (
-    <ol className="citation-list" aria-label={strings.sources}>
+    <ol className="citation-list" aria-label={s.sources}>
       {citations.map((c) => (
-        <CitationCard key={c.marker} citation={c} messageId={messageId} s={strings} />
+        <CitationCard
+          key={c.marker}
+          citation={c}
+          domId={`${idPrefix}-${c.marker}`}
+          s={s}
+          highlighted={highlight === c.marker}
+        />
       ))}
     </ol>
+  )
+}
+
+/** Compact source chips shown under an answer on wide screens, where full cards live in the side panel. */
+export function SourceChips({
+  citations,
+  onOpen,
+  s,
+}: {
+  citations: Citation[]
+  onOpen: (marker: string) => void
+  s: UiStrings
+}) {
+  if (citations.length === 0) return null
+  return (
+    <div className="source-chips" aria-label={s.sources}>
+      {citations.map((c) => (
+        <button key={c.marker} type="button" className="source-chip" onClick={() => onOpen(c.marker)} lang="en">
+          <span className="source-chip-num">{c.marker.slice(1)}</span>
+          <span className="source-chip-label">{c.label}</span>
+          {c.effective_status === 'repealed' && <span className="source-chip-flag">{s.repealed(null)}</span>}
+        </button>
+      ))}
+    </div>
   )
 }

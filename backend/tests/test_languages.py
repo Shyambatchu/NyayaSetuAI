@@ -28,7 +28,7 @@ def test_telugu_consumer_question(chat):
     assert r["language"] == "te"
     assert r["answer_status"] == "answered"
     assert any("Consumer Protection Act" in label for label in labels(r))
-    assert "ధృవీకరించిన" in r["content"]  # Telugu framing text
+    assert "న్యాయ సూచన గ్రంథాలయం" in r["content"]  # Telugu framing text
     assert "District Commission" in r["content"]  # official English quotation kept
 
 
@@ -54,7 +54,7 @@ def test_ui_language_used_for_english_typed_question(client):
         json={"content": "What does Article 21 protect?", "language": "hi"},
     ).json()
     assert r["language"] == "hi"
-    assert "सत्यापित" in r["content"]
+    assert "कानूनी संदर्भ लाइब्रेरी" in r["content"]
 
 
 def test_hindi_urgent_message(chat):

@@ -38,16 +38,16 @@ TEXTS: dict[str, dict[str, str]] = {
         "te": "మీరు లేదా మరెవరైనా తక్షణ ప్రమాదంలో ఉంటే, వెంటనే 112 (భారత అత్యవసర నంబర్)కు కాల్ చేయండి.",
     },
     "extractive_header": {
-        "en": "Here is what the law in our verified library says:",
-        "hi": "हमारी सत्यापित लाइब्रेरी में कानून यह कहता है (आधिकारिक पाठ अंग्रेज़ी में है):",
-        "te": "మా ధృవీకరించిన గ్రంథాలయంలోని చట్టం ఇలా చెబుతోంది (అధికారిక పాఠం ఆంగ్లంలో ఉంది):",
+        "en": "Here is the relevant source text from our legal reference library:",
+        "hi": "हमारी कानूनी संदर्भ लाइब्रेरी से संबंधित स्रोत पाठ (मूल अंग्रेज़ी में):",
+        "te": "మా న్యాయ సూచన గ్రంథాలయం నుండి సంబంధిత మూల పాఠం (అసలు ఆంగ్లంలో):",
     },
     "repealed": {"en": "repealed", "hi": "निरस्त", "te": "రద్దు చేయబడింది"},
     "now": {"en": "now", "hi": "अब", "te": "ఇప్పుడు"},
     "not_found": {
-        "en": "I could not find {unit} {number} of the {act} in our verified library.",
-        "hi": "हमारी सत्यापित लाइब्रेरी में {act} का {unit} {number} नहीं मिला।",
-        "te": "మా ధృవీకరించిన గ్రంథాలయంలో {act} యొక్క {unit} {number} కనబడలేదు.",
+        "en": "I could not find {unit} {number} of the {act} in our legal reference library.",
+        "hi": "हमारी कानूनी संदर्भ लाइब्रेरी में {act} का {unit} {number} नहीं मिला।",
+        "te": "మా న్యాయ సూచన గ్రంథాలయంలో {act} యొక్క {unit} {number} కనబడలేదు.",
     },
     "ends_at": {
         "en": "The {act} as enacted ends at {unit} {max}.",
@@ -55,26 +55,37 @@ TEXTS: dict[str, dict[str, str]] = {
         "te": "{act} {unit} {max}తో ముగుస్తుంది.",
     },
     "wont_describe": {
-        "en": "I won't describe what it says, because I can only answer from verified legal text. "
+        "en": "I won't describe what it says, because I only answer from the legal text in the library. "
         "Please check the section number, or ask about the topic in your own words.",
-        "hi": "मैं केवल सत्यापित कानूनी पाठ से ही जवाब देता हूँ, इसलिए इसके बारे में अनुमान नहीं लगाऊँगा। "
+        "hi": "मैं केवल लाइब्रेरी के कानूनी पाठ से ही जवाब देता हूँ, इसलिए इसके बारे में अनुमान नहीं लगाऊँगा। "
         "कृपया धारा संख्या जाँचें, या अपने शब्दों में विषय के बारे में पूछें।",
-        "te": "నేను ధృవీకరించిన చట్ట పాఠం నుండి మాత్రమే సమాధానం ఇస్తాను, కాబట్టి దీని గురించి ఊహించి చెప్పను. "
+        "te": "నేను గ్రంథాలయంలోని చట్ట పాఠం నుండి మాత్రమే సమాధానం ఇస్తాను, కాబట్టి దీని గురించి ఊహించి చెప్పను. "
         "దయచేసి సెక్షన్ నంబర్‌ను సరిచూసుకోండి, లేదా విషయాన్ని మీ మాటల్లో అడగండి.",
     },
     "no_sources": {
-        "en": "I couldn't find anything in our verified library that answers this, so I won't guess. "
+        "en": "I couldn't find anything in our legal reference library that answers this, so I won't guess. "
         "Our library currently covers selected fundamental rights in the Constitution, consumer "
         "complaints under the Consumer Protection Act, 2019, and some criminal provisions of the "
         "IPC and BNS. Try rephrasing, or mention the article or section if you know it.",
-        "hi": "हमारी सत्यापित लाइब्रेरी में इसका जवाब नहीं मिला, इसलिए मैं अनुमान नहीं लगाऊँगा। "
+        "hi": "हमारी कानूनी संदर्भ लाइब्रेरी में इसका जवाब नहीं मिला, इसलिए मैं अनुमान नहीं लगाऊँगा। "
         "अभी लाइब्रेरी में संविधान के कुछ मौलिक अधिकार, उपभोक्ता संरक्षण अधिनियम, 2019 के तहत "
         "शिकायत, और IPC व BNS के कुछ आपराधिक प्रावधान हैं। सवाल दूसरे शब्दों में पूछें, या "
         "अनुच्छेद/धारा संख्या बताएँ।",
-        "te": "మా ధృవీకరించిన గ్రంథాలయంలో దీనికి సమాధానం దొరకలేదు, కాబట్టి నేను ఊహించి చెప్పను. "
+        "te": "మా న్యాయ సూచన గ్రంథాలయంలో దీనికి సమాధానం దొరకలేదు, కాబట్టి నేను ఊహించి చెప్పను. "
         "ప్రస్తుతం గ్రంథాలయంలో రాజ్యాంగంలోని కొన్ని ప్రాథమిక హక్కులు, వినియోగదారుల రక్షణ చట్టం, "
         "2019 కింద ఫిర్యాదులు, IPC మరియు BNS లోని కొన్ని నేర నిబంధనలు ఉన్నాయి. ప్రశ్నను వేరే "
         "మాటల్లో అడగండి, లేదా ఆర్టికల్/సెక్షన్ నంబర్ చెప్పండి.",
+    },
+    "historical_note": {
+        "en": "Which law applies depends on when the conduct took place. {old} applies to conduct "
+        "up to {until}. {new}, which replaced it from {since}, is shown for reference: it does not "
+        "automatically apply to conduct before that date. A lawyer can advise on your specific dates.",
+        "hi": "कौन-सा कानून लागू होगा, यह इस पर निर्भर करता है कि घटना कब हुई। {old} {until} तक की "
+        "घटनाओं पर लागू होता है। {new}, जिसने {since} से इसकी जगह ली, केवल संदर्भ के लिए दिखाया गया है: "
+        "यह उससे पहले की घटनाओं पर अपने-आप लागू नहीं होता। अपनी तारीख़ों के लिए किसी वकील से सलाह लें।",
+        "te": "ఏ చట్టం వర్తిస్తుందనేది ఆ ఘటన ఎప్పుడు జరిగిందనే దానిపై ఆధారపడి ఉంటుంది. {until} వరకు జరిగిన "
+        "ఘటనలకు {old} వర్తిస్తుంది. {since} నుండి దాని స్థానంలో వచ్చిన {new} సూచన కోసం మాత్రమే చూపబడింది: "
+        "ఆ తేదీకి ముందు జరిగిన ఘటనలకు అది స్వయంచాలకంగా వర్తించదు. మీ తేదీల కోసం న్యాయవాదిని సంప్రదించండి.",
     },
     "model_declined": {
         "en": "The sources I found don't answer this question, so I won't guess.",

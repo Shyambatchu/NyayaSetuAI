@@ -35,8 +35,8 @@ limiter = RateLimiter()
 
 # Requests per minute.
 MESSAGES_PER_SESSION = 15
-MESSAGES_PER_CLIENT = 30
-SESSIONS_PER_CLIENT = 10
+MESSAGES_PER_CLIENT = 60  # one public IP can be a whole hall on shared Wi-Fi
+SESSIONS_PER_CLIENT = 30
 FEEDBACK_PER_CLIENT = 30
 
 

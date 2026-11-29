@@ -358,21 +358,32 @@ def explain_not_found(ref: Reference, lang: str = "en") -> str:
     return base
 
 
-def native_matches(question: str) -> list[str]:
-    """Section ids whose Hindi/Telugu search terms appear in the question, best first."""
+_NUKTA = chr(0x093C)
+
+
+def _norm_native(value: str) -> str:
     # Nukta (U+093C) is typed both precomposed and separately; ignore it on both sides.
-    nukta = chr(0x093C)
-    question = unicodedata.normalize("NFD", question).replace(nukta, "")
+    return unicodedata.normalize("NFD", value).replace(_NUKTA, "")
+
+
+_WEAK_TERMS = {_norm_native(t) for terms in I18N.get("weak_terms", {}).values() for t in terms}
+
+
+def native_matches(question: str) -> list[str]:
+    """Section ids whose Hindi/Telugu search terms appear in the question, best first.
+
+    A provision needs at least one strong term: generic words (phone, police, shop...)
+    only add weight, so "can I record a phone call" in Hindi does not pull in consumer law.
+    """
+    question = _norm_native(question)
     scores: dict[str, int] = {}
     for section_id, langs in I18N["sections"].items():
-        hits = sum(
-            1
-            for terms in langs.values()
-            for term in terms
-            if unicodedata.normalize("NFD", term).replace(nukta, "") in question
-        )
-        if hits:
-            scores[section_id] = hits
+        matched = {
+            n for terms in langs.values() for term in terms if (n := _norm_native(term)) in question
+        }
+        strong = matched - _WEAK_TERMS
+        if strong:
+            scores[section_id] = 2 * len(strong) + len(matched - strong)
     return sorted(scores, key=lambda sid: -scores[sid])
 
 

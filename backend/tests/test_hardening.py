@@ -357,9 +357,11 @@ def test_message_rate_limit_per_session(client):
 
 
 def test_session_creation_rate_limit(client):
-    codes = [client.post("/api/v1/chat/sessions").status_code for _ in range(11)]
-    assert codes[:10] == [200] * 10
-    assert codes[10] == 429
+    from app.core.rate_limit import SESSIONS_PER_CLIENT
+
+    codes = [client.post("/api/v1/chat/sessions").status_code for _ in range(SESSIONS_PER_CLIENT + 1)]
+    assert codes[:SESSIONS_PER_CLIENT] == [200] * SESSIONS_PER_CLIENT
+    assert codes[SESSIONS_PER_CLIENT] == 429
 
 
 # --- Feedback --------------------------------------------------------------------------
@@ -388,3 +390,29 @@ def test_feedback_needs_the_owning_session(client):
 def test_retired_gemini_model_is_not_configured():
     for path in ("render.yaml", "backend/.env.example"):
         assert "gemini-2.0-flash" not in (REPO_ROOT / path).read_text(encoding="utf-8")
+
+
+# --- Review fixes (2026-11-29) -----------------------------------------------------------
+
+
+def test_answers_never_claim_a_verified_library_while_texts_are_pending(chat):
+    for q in ["What does Article 21 of the Constitution protect?",
+              "What is the punishment under Section 999 of the BNS?",
+              "How do I register a trademark?"]:
+        r = chat(q)
+        assert "verified library" not in r["content"].lower()
+        assert "verified legal text" not in r["content"].lower()
+        if r["citations"]:
+            assert all(c["validation_status"] == "needs_review" for c in r["citations"])
+
+
+def test_historical_answer_explains_which_law_applies(chat):
+    r = chat("I was cheated in March 2024. Which law applies, and what changed later?")
+    assert "depends on when the conduct took place" in r["content"]
+    assert "2024-06-30" in r["content"] and "2024-07-01" in r["content"]
+    assert "does not automatically apply to conduct before that date" in r["content"]
+
+
+def test_current_law_answer_has_no_historical_note(chat):
+    r = chat("What is the punishment for murder?")
+    assert "depends on when the conduct took place" not in r["content"]

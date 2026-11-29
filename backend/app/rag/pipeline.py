@@ -132,6 +132,21 @@ def extractive_answer(
     return "\n\n".join(lines), cited, quotes
 
 
+def historical_note(passages: list[Passage], cited: list[int], lang: str) -> str | None:
+    """When an answer shows a repealed provision together with its replacement, say that
+    the applicable law depends on when the conduct happened, and that the successor is
+    not automatically applied to earlier conduct. Fixed text, built from stored dates."""
+    shown = [passages[n - 1] for n in cited if 1 <= n <= len(passages)]
+    by_label = {p.label: p for p in shown}
+    for p in shown:
+        if p.effective_status == "repealed" and p.replaced_by and p.valid_to:
+            successor = by_label.get(p.replaced_by)
+            if successor:
+                return t("historical_note", lang, old=p.label, until=p.valid_to,
+                         new=successor.label, since=successor.valid_from)
+    return None
+
+
 def _parse_json(raw: str) -> dict | None:
     raw = raw.strip()
     raw = re.sub(r"^```(?:json)?|```$", "", raw, flags=re.M).strip()
@@ -245,6 +260,9 @@ async def answer_question(
 
     if not_found_text:
         ans.content = f"{not_found_text}\n\n{ans.content}"
+    note = historical_note(passages, ans.cited, lang)
+    if note:
+        ans.content += f"\n\n{note}"
     ans.content += f"\n\n{t('disclaimer', lang)}"
     ans.language = lang
     return finish(ans)

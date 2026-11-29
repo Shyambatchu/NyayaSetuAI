@@ -31,6 +31,11 @@ export type SpeechError = 'micDenied' | 'micError'
  * for the user to check. Nothing is sent automatically, because a misheard
  * section number ("302" vs "320") would change the legal answer.
  */
+const IS_ANDROID = /Android/i.test(navigator.userAgent)
+const SILENCE_MS = 2200 // stop this long after the last recognised words
+const NO_SPEECH_MS = 8000 // stop if nothing is said at all
+const MAX_LISTEN_MS = 45000 // hard cap for one recording
+
 export function useSpeechInput(lang: Lang, onText: (text: string) => void) {
   const [supported] = useState(() => recognitionCtor() !== null)
   const [listening, setListening] = useState(false)
@@ -50,24 +55,40 @@ export function useSpeechInput(lang: Lang, onText: (text: string) => void) {
       const recognition = new Ctor()
       recognition.lang = SPEECH_LANG[lang]
       recognition.interimResults = true
-      recognition.continuous = false
+      // Desktop: keep listening through natural pauses in a longer question, and stop
+      // after a short silence. Android Chrome repeats words in continuous mode, so it
+      // keeps the single-phrase mode, which ends at the speaker's pause by itself.
+      recognition.continuous = !IS_ANDROID
       recognition.maxAlternatives = 1
 
       const prefix = existingText.trim() ? `${existingText.trim()} ` : ''
       let heardAnything = false
+      let silenceTimer: number | undefined
+      const stopAfter = (ms: number) => {
+        window.clearTimeout(silenceTimer)
+        silenceTimer = window.setTimeout(() => recognition.stop(), ms)
+      }
+      const hardStop = window.setTimeout(() => recognition.stop(), MAX_LISTEN_MS)
+      stopAfter(NO_SPEECH_MS)
 
       recognition.onresult = (event) => {
         const transcript = Array.from(event.results)
           .map((result) => result[0].transcript)
-          .join('')
-        if (transcript.trim()) heardAnything = true
+          .join(' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+        if (transcript) heardAnything = true
         onText(prefix + transcript)
+        if (recognition.continuous) stopAfter(SILENCE_MS)
+        else window.clearTimeout(silenceTimer) // single-phrase mode ends on its own
       }
       recognition.onerror = (event) => {
         if (event.error === 'not-allowed' || event.error === 'service-not-allowed') setError('micDenied')
         else if (event.error !== 'aborted') setError('micError')
       }
       recognition.onend = () => {
+        window.clearTimeout(silenceTimer)
+        window.clearTimeout(hardStop)
         // Not current any more means it was cancelled (language switch, unmount): no error.
         const cancelled = recognitionRef.current !== recognition
         if (!cancelled) recognitionRef.current = null
