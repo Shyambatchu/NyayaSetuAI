@@ -13,7 +13,23 @@ VidhiVerse AI is an AI-powered conversational legal assistant that helps Indian 
 
 Built for the AI for Lawyers Hackathon 2026, **PS-02 – Access to Justice: Legal Information Chatbot**.
 
-> **Status (2026-11-28): working prototype.** A citation-validated legal chatbot in English, Hindi and Telugu (beta), with voice input, is built and tested. See **[what is built](docs/hackathon/32-implementation-status.md)**. The rest of this page and the design docs describe the full product vision.
+## Submission
+
+| | |
+|---|---|
+| **Live demo** | **https://vidhiverse-ai.shyambatchu3.workers.dev** (no sign-up; the first question can take about 50 s while the free server wakes) |
+| **Source code** | https://github.com/HackIndiaXYZ/ai-for-lawyers-hackathon-nyayasetu-ai (mirror: https://github.com/Shyambatchu/NyayaSetuAI) |
+| **Demo video** | Coming soon |
+| **Project description** | [docs/hackathon/31-submission-description.md](docs/hackathon/31-submission-description.md) |
+| **Team** | NyayaSetu AI |
+
+**Try these in the live demo:**
+1. *What does Article 21 of the Constitution protect?* gives a checked answer with a citation card and a link to the official text.
+2. *I was cheated in March 2024. Which law applies?* uses the IPC in force at the time, marks it repealed, and shows its BNS replacement.
+3. *What is the punishment under Section 999 of the BNS?* is declined: the BNS ends at Section 358.
+4. Switch to **हिं** or **తె** and ask in Hindi or Telugu, typed or with the microphone.
+
+> **Status (2026-11-30): working prototype, deployed.** A citation-validated legal chatbot in English, Hindi and Telugu (beta), with voice input and read-aloud, is built, tested and live. See **[what is built](docs/hackathon/32-implementation-status.md)**. The rest of this page and the design docs describe the full product vision.
 >
 > **Independently developed.** Not affiliated with, or endorsed by, the Government of India, the Department of Justice or any government service, including NYAYA-SETU. It does not replace lawyers or government legal services. VidhiVerse AI is a working product name. Its trademark, domain and brand availability have not been verified ([D-17](docs/review/decision-register.md)).
 >
@@ -27,7 +43,8 @@ Built for the AI for Lawyers Hackathon 2026, **PS-02 – Access to Justice: Lega
 - **It declines rather than guesses.** "BNS Section 999" gets "the BNS ends at Section 358", and the refusal holds even if the user asks it to ignore its rules.
 - **The law as of a date:** "cheated in March 2024" uses the IPC, not the BNS.
 - **No sign-up.** It works on mobile and still answers without an LLM key, by quoting the sources.
-- **Library:** 18 provisions from the Constitution, IPC/BNS (murder, cheating, criminal trespass) and the Consumer Protection Act, 2019.
+- **Library:** 18 provisions from the Constitution, IPC/BNS (murder, cheating, criminal trespass) and the Consumer Protection Act, 2019, each checked word for word against India Code (indiacode.gov.in) on 2026-11-29. No lawyer has reviewed the answers yet.
+- **Chats stay on the device:** kept in the browser for 7 days (last 10 chats), with a button to clear them.
 
 Run it: [docs/hackathon/32-implementation-status.md §5](docs/hackathon/32-implementation-status.md#5-how-to-run-locally).
 
